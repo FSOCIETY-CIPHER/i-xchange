@@ -2,7 +2,7 @@
 
 Sell crypto, get naira. The mark "!X" is "BS" flipped; the name is **!Xchange**, written **iXchange** where "!" can't be used.
 
-Live site: deployed on Vercel from this repo (`web/` is the site root).
+Live site: https://i-xchange.vercel.app (Vercel, auto-deploys on every push to `main`; `web/` is the site root).
 
 ## What's here
 
