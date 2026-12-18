@@ -1,7 +1,8 @@
 /* ==========================================================================
    !Xchange shared behaviour. No dependencies, ~4 KB gzipped.
    Every effect is opt-in by data attribute, so pages stay declarative:
-     data-scramble        text scrambles into place
+     data-animate=crypto  letters flicker through ₿ Ξ ₮ ₦ $ … then settle
+     data-animate=words   words rise into place, staggered
      data-magnetic        button pulls toward the cursor (fine pointers only)
      data-confirm         tap → spinner → check
      data-reveal / .reveal  fade up when scrolled into view
@@ -60,39 +61,84 @@
     setTimeout(hide, 1800);
   }
 
-  /* ---------- Text scramble ---------- */
-  var GLYPHS = "!X#$%&*+=?0123456789ABCDEFGHJKLMNPQRSTUVWXYZ₦";
-  function scramble(el, opts) {
-    opts = opts || {};
-    var final = el.getAttribute("data-text") || el.textContent;
-    el.setAttribute("data-text", final);
-    el.setAttribute("aria-label", final);
-    if (reduce) { el.textContent = final; return; }
-    var dur = opts.duration || 1100, start = null, len = final.length;
-    var order = []; // each char settles at its own time, left to right with jitter
-    for (var i = 0; i < len; i++) order.push(i / len * .7 + Math.random() * .3);
+  /* ---------- Word reveal ----------
+     Each word rises out of a mask with a slight blur, staggered. Pure CSS
+     animation once the words are wrapped: transform/opacity/filter only. */
+  function splitWords(el) {
+    if (el.dataset.split) return;
+    var text = el.textContent.trim();
+    el.setAttribute("aria-label", text);
+    el.innerHTML = text.split(/\s+/).map(function (w, i) {
+      return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w + "</span></span>";
+    }).join(" ");
+    el.dataset.split = "1";
+  }
+  function initReveal() {
+    var els = [].slice.call(document.querySelectorAll("[data-animate=words]"));
+    if (!els.length) return;
+    els.forEach(splitWords);
+    if (reduce) { els.forEach(function (el) { el.classList.add("play"); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        setTimeout(function () { e.target.classList.add("play"); }, +e.target.getAttribute("data-delay") || 0);
+      });
+    }, { threshold: .3 });
+    // wait for the preloader to leave so the effect is actually seen
+    var start = function () { els.forEach(function (el) { io.observe(el); }); };
+    if (!document.querySelector(".preloader") || document.documentElement.classList.contains("ready")) start();
+    else document.addEventListener("bx:ready", start, { once: true });
+  }
+
+  /* ---------- Crypto scramble (data-animate="crypto") ----------
+     Each letter flickers through crypto and currency signs, then settles.
+     Glyphs are drawn in an absolutely-positioned overlay on top of the real
+     (transparent) letter, so the line never changes width or re-wraps. */
+  var CRYPTO_GLYPHS = ["₿", "Ξ", "₮", "◎", "Ł", "Ð", "₳", "₦", "$", "€", "£", "¥", "₵", "₹", "₩", "฿", "₽", "¢"];
+  function splitChars(el) {
+    if (el.dataset.split) return;
+    var text = el.textContent.trim();
+    el.setAttribute("aria-label", text);
+    el.innerHTML = text.split(/(\s+)/).map(function (part) {
+      if (/^\s+$/.test(part)) return part;
+      return '<span class="cw" aria-hidden="true">' + part.split("").map(function (ch) { return '<span class="c">' + ch + "</span>"; }).join("") + "</span>";
+    }).join("");
+    el.dataset.split = "1";
+  }
+  function cryptoScramble(el) {
+    var cs = [].slice.call(el.querySelectorAll(".c"));
+    if (reduce) return;
+    var dur = +el.getAttribute("data-duration") || 1300, n = cs.length, start = null, lastSwap = 0;
+    var settle = cs.map(function (_, i) { return (i / n) * 0.75 + Math.random() * 0.25; });
+    cs.forEach(function (c, i) { c.classList.add("sc"); if (i % 2) c.classList.add("alt"); });
     function frame(t) {
       if (!start) start = t;
-      var p = Math.min(1, (t - start) / dur), out = "";
-      for (var i = 0; i < len; i++) {
-        var c = final[i];
-        out += (c === " " || p >= order[i]) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      var p = Math.min(1, (t - start) / dur), swap = t - lastSwap > 70; // glyphs change ~14×/s: readable, not noise
+      if (swap) lastSwap = t;
+      for (var i = 0; i < n; i++) {
+        var c = cs[i];
+        if (!c.classList.contains("sc")) continue;
+        if (p >= settle[i]) { c.classList.remove("sc", "alt"); c.classList.add("done"); }
+        else if (swap) c.setAttribute("data-g", CRYPTO_GLYPHS[(Math.random() * CRYPTO_GLYPHS.length) | 0]);
       }
-      el.textContent = out;
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
-  function initScramble() {
-    var els = document.querySelectorAll("[data-scramble]");
+  function initCrypto() {
+    var els = [].slice.call(document.querySelectorAll("[data-animate=crypto]"));
     if (!els.length) return;
+    els.forEach(splitChars);
+    // hide letters straight away so nothing flashes before the effect starts
+    if (!reduce) els.forEach(function (el) { el.querySelectorAll(".c").forEach(function (c, i) { c.classList.add("sc"); c.setAttribute("data-g", CRYPTO_GLYPHS[i % CRYPTO_GLYPHS.length]); }); });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { io.unobserve(e.target); setTimeout(function () { scramble(e.target); }, +e.target.getAttribute("data-delay") || 0); }
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        setTimeout(function () { cryptoScramble(e.target); }, +e.target.getAttribute("data-delay") || 0);
       });
-    }, { threshold: .4 });
-    els.forEach(function (el) { el.setAttribute("data-text", el.textContent); });
-    // wait for the preloader to leave so the effect is actually seen
+    }, { threshold: .3 });
     var start = function () { els.forEach(function (el) { io.observe(el); }); };
     if (!document.querySelector(".preloader") || document.documentElement.classList.contains("ready")) start();
     else document.addEventListener("bx:ready", start, { once: true });
@@ -170,7 +216,7 @@
   }
 
   /* ---------- Reveal on scroll ---------- */
-  function initReveal() {
+  function initScrollReveal() {
     var els = document.querySelectorAll(".reveal");
     if (reduce || !("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
     var io = new IntersectionObserver(function (entries) {
@@ -294,19 +340,57 @@
     return { tier: t, rate: rate, ngn: Math.floor(usdValue * rate) };
   }
 
+  /* Live rates from the admin desk. Values are copied into DEFAULT_RATES in
+     place, so every reference to BX.rates stays valid; pages listen for
+     "bx:rates" to repaint. Falls back silently to the defaults offline. */
+  function loadLiveRates() {
+    if (/^\/admin/.test(location.pathname) || !window.fetch) return;
+    fetch("/api/v1/public/rates", { credentials: "omit" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.rates) return;
+      Object.keys(d.rates).forEach(function (a) {
+        var r = d.rates[a]; if (!r.t1 || !r.t4) return;
+        DEFAULT_RATES[a] = DEFAULT_RATES[a] || {};
+        ["t1", "t2", "t3", "t4"].forEach(function (t) { if (r[t]) DEFAULT_RATES[a][t] = r[t]; });
+      });
+      (d.assets || []).forEach(function (a) { if (a.paused && DEFAULT_RATES[a.code]) DEFAULT_RATES[a.code].paused = true; });
+      document.dispatchEvent(new CustomEvent("bx:rates", { detail: d }));
+    }).catch(function () {});
+  }
+
   window.BX = {
-    brand: BRAND, scramble: scramble, confirm: confirm, resetButton: resetButton, prepButton: prepButton,
+    brand: BRAND, confirm: confirm, resetButton: resetButton, prepButton: prepButton,
     ngn: ngn, usd: usd, tiers: DEFAULT_TIERS, rates: DEFAULT_RATES, tierFor: tierFor, quote: quote,
     reduce: reduce, logoSVG: LOGO_SVG,
   };
 
+  /* ---------- PWA: service worker + install prompt ---------- */
+  var installEvt = null;
+  function registerSW() {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === "5173") return; // plain static preview
+    addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+    addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); installEvt = e;
+      document.querySelectorAll("[data-install]").forEach(function (b) { b.hidden = false; });
+    });
+    addEventListener("appinstalled", function () { installEvt = null; document.querySelectorAll("[data-install]").forEach(function (b) { b.hidden = true; }); });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-install]");
+      if (!b || !installEvt) return;
+      installEvt.prompt(); installEvt.userChoice.finally(function () { installEvt = null; b.hidden = true; });
+    });
+  }
+
   function boot() {
     mountLogos();
     preloader();
-    initScramble();
+    loadLiveRates();
+    registerSW();
+    initReveal();
+    initCrypto();
     initMagnetic();
     initConfirm();
-    initReveal();
+    initScrollReveal();
     initHScroll();
     initDragCanvas();
   }

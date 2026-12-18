@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>!Xchange · Offline</title>
+<meta name="theme-color" content="#2446FF">
+<link rel="stylesheet" href="/assets/brand.css">
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center; }
+  .box { max-width: 360px; display: grid; gap: 14px; justify-items: center; }
+  .box svg { width: 72px; height: 72px; }
+  h1 { margin: 8px 0 0; font-size: 28px; letter-spacing: -.03em; }
+  p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="box">
+  <span data-logo="mark"></span>
+  <h1>You're offline</h1>
+  <p>Your money is safe. Nothing moves until you're back online and confirm with your PIN.</p>
+  <button class="btn btn-primary" onclick="location.reload()">Try again</button>
+</div>
+<script src="/assets/brand.js"></script>
+</body>
+</html>

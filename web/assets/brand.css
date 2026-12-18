@@ -117,6 +117,22 @@ a { color: inherit; }
 .mono { font-family: var(--mono); }
 .muted { color: var(--muted); }
 
+/* ---------- Crypto scramble (data-animate="crypto") ---------- */
+[data-animate=crypto] .cw { display: inline-block; white-space: nowrap; }
+[data-animate=crypto] .c { position: relative; display: inline-block; }
+[data-animate=crypto] .c.sc { color: transparent; }
+[data-animate=crypto] .c.sc::after { content: attr(data-g); position: absolute; left: 50%; top: 0; transform: translateX(-50%); color: var(--accent); font-weight: 800; }
+[data-animate=crypto] .c.sc.alt::after { color: var(--primary); }
+[data-animate=crypto] .c.done { animation: settle .35s var(--ease-spring); }
+@keyframes settle { from { transform: translateY(-.12em) scale(1.08); } to { transform: none; } }
+.l2[data-animate=crypto] .c.sc::after, [data-animate=crypto][style*="--primary"] .c.sc::after { color: var(--navy); }
+
+/* ---------- Word reveal (data-animate="words") ---------- */
+[data-animate=words] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+[data-animate=words] .w > span { display: inline-block; transform: translateY(105%); opacity: 0; filter: blur(6px); }
+[data-animate=words].play .w > span { animation: wordUp .9s var(--ease) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes wordUp { 60% { filter: blur(0); } to { transform: none; opacity: 1; filter: blur(0); } }
+
 /* ---------- Reveal on scroll (IntersectionObserver adds .in) ---------- */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }

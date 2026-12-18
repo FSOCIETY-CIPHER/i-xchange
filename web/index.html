@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>!Xchange · Sell crypto, get naira fast</title>
 <meta name="description" content="Sell USDT, USDC, BTC and more for naira. Withdraw to any Nigerian bank, send to any wallet or !Xchange ID, pay bills and earn with referrals.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#2446FF">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iXchange">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="assets/logo/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo/icon-180.png">
 <meta property="og:title" content="!Xchange · Sell crypto, get naira fast">
@@ -53,7 +58,6 @@
   .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
   .hero h1 { font-size: clamp(46px, 7.4vw, 104px); font-weight: 850; }
   .hero h1 .l2 { color: var(--primary); display: block; }
-  [data-scramble] { white-space: nowrap; } /* scrambled glyphs never re-wrap the line */
   .hero .lead { margin: 26px 0 34px; }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
   .trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
@@ -203,6 +207,7 @@
       <a href="#rates">Rates</a><a href="#product">App</a><a href="#do">What you can do</a><a href="#earn">Earn</a><a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
+      <button class="btn btn-ghost btn-sm" data-install hidden>Install app</button>
       <a href="admin.html" class="btn btn-ghost btn-sm">Admin</a>
       <a href="app.html" class="btn btn-primary btn-sm" data-magnetic=".25">Open app</a>
     </div>
@@ -210,15 +215,15 @@
 </header>
 
 <main>
-  <!-- HERO: scramble headline + live rate calculator -->
+  <!-- HERO: word-reveal headline + live rate calculator -->
   <section class="hero" id="rates">
     <div class="glow"></div>
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow"><span class="dot live"></span> Rates updated by our desk, every day</span>
         <h1 style="margin-top:18px">
-          <span data-scramble>Sell crypto.</span>
-          <span class="l2" data-scramble data-delay="250">Get naira.</span>
+          <span data-animate="crypto">Sell crypto.</span>
+          <span class="l2" data-animate="crypto" data-delay="250">Get naira.</span>
         </h1>
         <p class="lead">Turn USDT, USDC, BTC and more into naira in your bank account. Send to any wallet or any !Xchange ID, pay bills, and earn when your friends trade. No more WhatsApp screenshots.</p>
         <div class="hero-ctas">
@@ -462,10 +467,14 @@
   document.getElementById("ticker").innerHTML = html + html; // duplicated for a seamless loop
 
   // ---------- tier cards ----------
-  document.getElementById("tierGrid").innerHTML = BX.tiers.map(function (t, i) {
-    return '<div class="tier reveal"><small>' + t.label + '</small><strong class="tnum ' + (i === 3 ? "best" : "") + '">' + BX.ngn.format(BX.rates.USDT[t.id]) + '</strong><span class="muted">per $1 USDT</span></div>';
-  }).join("");
-  document.querySelectorAll("#tierGrid .reveal").forEach(function (el) { el.classList.add("in"); });
+  function renderTiers() {
+    document.getElementById("tierGrid").innerHTML = BX.tiers.map(function (t, i) {
+      return '<div class="tier reveal in"><small>' + t.label + '</small><strong class="tnum ' + (i === 3 ? "best" : "") + '">' + BX.ngn.format(BX.rates.USDT[t.id]) + '</strong><span class="muted">per $1 USDT</span></div>';
+    }).join("");
+  }
+  renderTiers();
+  // the desk's published rates replace the defaults as soon as they arrive
+  document.addEventListener("bx:rates", function () { calc(); renderTiers(); });
 
   // ---------- audience switch (business = OTC desk, later) ----------
   document.getElementById("aud").addEventListener("click", function (e) {

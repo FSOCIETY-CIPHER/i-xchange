@@ -1,0 +1,27 @@
+{
+  "id": "/app",
+  "name": "!Xchange: crypto to naira",
+  "short_name": "iXchange",
+  "description": "Sell crypto and get naira in your bank account, fast. Verified accounts, rates set by a real desk.",
+  "start_url": "/app?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2446FF",
+  "lang": "en-NG",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "/assets/logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/logo/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/logo/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/logo/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Sell crypto", "short_name": "Sell", "url": "/app?go=sell", "icons": [{ "src": "/assets/logo/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Withdraw to bank", "short_name": "Withdraw", "url": "/app?go=withdraw", "icons": [{ "src": "/assets/logo/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Chat with support", "short_name": "Chat", "url": "/app?go=chat", "icons": [{ "src": "/assets/logo/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
