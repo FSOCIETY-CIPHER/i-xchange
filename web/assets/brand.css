@@ -1,0 +1,128 @@
+/* ==========================================================================
+   !Xchange design tokens + shared components.
+   One file, reused by landing (index.html), app prototype (app.html) and
+   admin console (admin.html). Change the brand here, not in the pages.
+   Performance rules: animate transform/opacity only, no layout-thrashing
+   properties in keyframes, no external fonts (zero render-blocking requests).
+   ========================================================================== */
+:root {
+  /* Base: white + cobalt blue. Complement: signal orange (blue's opposite on the wheel). */
+  --bg: #ffffff;            /* page */
+  --surface: #f5f7ff;       /* cards */
+  --raised: #eaeefc;        /* inputs, chips, icon tiles */
+  --line: #dce2f3;
+  --muted: #5b6683;
+  --text: #0b1640;          /* deep navy, softer than black */
+  --navy: #0b1640;
+  --white: #ffffff;
+  --primary: #2446ff;       /* !Xchange cobalt: actions, brand */
+  --primary-2: #5b7bff;     /* gradient partner */
+  --on-primary: #ffffff;
+  --accent: #ff7a1a;        /* signal orange: the "!" and highlights, use sparingly */
+  --accent-ink: #b84a00;    /* orange that passes contrast as small text on white */
+  --mint: #0fb57a;          /* success */
+  --amber: #e08a00;         /* pending / warning */
+  --rose: #e5345a;          /* error */
+  --sky: #1c8ad8;           /* info / links */
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+/* ---------- Logo: the inverted "BS" becomes "!X" → !Xchange ---------- */
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.logo-mark { width: 36px; height: 36px; flex: none; }
+.logo-word { font-size: 20px; }
+.logo-word b { color: var(--primary); font-weight: 800; }
+.logo-word .bang { color: var(--accent); font-style: normal; }
+.pill.accent { background: rgba(255,122,26,.12); color: var(--accent-ink); }
+
+/* ---------- Preloader: blinking logo while the page boots ---------- */
+.preloader {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  background: var(--bg); transition: opacity .45s var(--ease), visibility .45s;
+}
+.preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.preloader .logo-mark { width: 84px; height: 84px; }
+.preloader .bang-bar, .preloader .bang-dot { animation: blink 1s steps(1, end) infinite; }
+.preloader .bang-dot { animation-delay: .5s; }
+.preloader .x-mark { animation: pulse 1s var(--ease) infinite; transform-origin: 70% 50%; transform-box: fill-box; }
+.preloader-bar { width: 120px; height: 3px; border-radius: 3px; background: var(--raised); margin: 22px auto 0; overflow: hidden; }
+.preloader-bar i { display: block; height: 100%; width: 40%; background: var(--accent); border-radius: 3px; animation: slide 1s var(--ease) infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.88); } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* ---------- Buttons ---------- */
+.btn {
+  --h: 52px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: var(--h); padding: 0 24px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  text-decoration: none; white-space: nowrap; will-change: transform;
+  transition: transform .35s var(--ease), background-color .2s, color .2s, box-shadow .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 30px -10px rgba(36,70,255,.45); }
+.btn-ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); }
+.btn-dark { background: var(--navy); color: #fff; }
+.btn-block { width: 100%; }
+.btn-sm { --h: 40px; padding: 0 16px; font-size: 14px; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+
+/* Magnetic: the label moves a little more than the pill, for depth */
+.magnetic .btn-label { display: inline-flex; align-items: center; gap: 10px; transition: transform .35s var(--ease); will-change: transform; }
+
+/* ---------- Tap → spinner → check ---------- */
+.btn .state { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .3s var(--ease-spring); }
+.btn.is-loading .btn-label, .btn.is-done .btn-label { opacity: 0; transform: scale(.8); }
+.btn.is-loading .state-spin, .btn.is-done .state-check { opacity: 1; transform: scale(1); }
+.btn.is-loading, .btn.is-done { pointer-events: none; }
+.btn.is-done { background: var(--mint); color: #fff; }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+.check path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.btn.is-done .check path { animation: draw .35s .05s var(--ease) forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- Cards, pills, inputs ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--raised); color: var(--text); }
+.pill.ok { background: rgba(15,181,122,.12); color: var(--mint); }
+.pill.warn { background: rgba(224,138,0,.12); color: var(--amber); }
+.pill.bad { background: rgba(229,52,90,.1); color: var(--rose); }
+.pill.lime { background: var(--primary); color: var(--on-primary); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.eyebrow .dot, .dot.accent { color: var(--accent); }
+.dot.live { animation: blink 1.4s ease-in-out infinite; }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.input { height: 52px; border-radius: var(--r); background: var(--raised); border: 1px solid var(--line); color: var(--text); padding: 0 16px; font: inherit; font-size: 16px; width: 100%; }
+.input:focus { outline: none; border-color: var(--primary); }
+.tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+
+/* ---------- Reveal on scroll (IntersectionObserver adds .in) ---------- */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Respect reduced motion everywhere ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}

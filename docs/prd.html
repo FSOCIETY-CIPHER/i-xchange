@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>!Xchange PRD v1.0</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --navy: #0b1640; --blue: #2446ff; --blue2: #5b7bff; --orange: #ff7a1a; --orange-ink: #b84a00; --muted: #5b6683; --line: #dce2f3; --soft: #f5f7ff; --mint: #0fb57a; --rose: #e5345a; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--navy); font-size: 10.5pt; line-height: 1.5; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 30pt; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 8px; }
+  h2 { font-size: 17pt; letter-spacing: -.02em; margin: 26px 0 8px; padding-top: 6px; border-top: 3px solid var(--blue); break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 18px; } li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.3pt; break-inside: auto; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 6px 7px; font-weight: 700; }
+  td { padding: 6px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: var(--soft); }
+  code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 9pt; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { font-family: ui-monospace, Menlo, monospace; font-size: 8.6pt; background: var(--navy); color: #e8ecff; padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; break-inside: avoid; line-height: 1.45; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .band { background: linear-gradient(140deg, var(--blue), var(--blue2)); color: #fff; border-radius: 22px; padding: 34px; }
+  .cover .band h1 { font-size: 40pt; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .meta div { background: var(--soft); border-radius: 12px; padding: 12px; font-size: 9.5pt; }
+  .meta b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .callout { background: var(--soft); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px; margin: 10px 0; break-inside: avoid; }
+  .callout.warn { border-left-color: var(--orange); background: #fff5ec; }
+  .pill { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e8edff; color: var(--blue); }
+  .pill.o { background: #fff0e4; color: var(--orange-ink); }
+  .pill.g { background: #e3f7ef; color: #087a52; }
+  .fig { break-inside: avoid; margin: 10px 0 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .fig figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 6px; }
+  .toc { columns: 2; font-size: 10pt; } .toc li { break-inside: avoid; }
+  .pb { break-before: page; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18pt; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div>
+    <div class="logo"><svg width="44" height="44" viewBox="0 0 64 64"><defs><linearGradient id="ixg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5aff"/><stop offset="1" stop-color="#1f3de6"/></linearGradient></defs><path d="M0 19C0 4.5 4.5 0 19 0h26c14.5 0 19 4.5 19 19v26c0 14.5-4.5 19-19 19H19C4.5 64 0 59.5 0 45Z" fill="url(#ixg)"/><path d="M15.2 13.5h6.6a1.6 1.6 0 0 1 1.6 1.7l-1.3 21.4a2.3 2.3 0 0 1-4.6 0l-1.9-21.4a1.6 1.6 0 0 1 1.6-1.7Z" fill="#ff7a1a"/><circle cx="19.1" cy="47.2" r="4.1" fill="#ff7a1a"/><g stroke="#fff" stroke-linecap="round"><path d="M30.5 16.5 49.5 47.5" stroke-width="7.4"/><path d="M49.5 16.5 30.5 47.5" stroke-width="6.2"/></g></svg><span><span style="color:#ff7a1a">!</span><span style="color:#2446ff">X</span>change</span></div>
+  </div>
+  <div class="band">
+    <div style="font-weight:700;opacity:.8;letter-spacing:.1em;text-transform:uppercase;font-size:9pt">Product requirements document · v1.0 (build-ready)</div>
+    <h1 style="margin-top:12px">Sell crypto.<br>Get naira. Fast.</h1>
+    <p style="font-size:12pt;opacity:.9;max-width:520px">Product, rate engine, architecture, security and AML, data-flow diagrams and delivery plan for the app that replaces the BigSwift WhatsApp desk.</p>
+  </div>
+  <div class="meta">
+    <div><b>Name</b>!Xchange (logo "!X")<br>formerly BigSwift Exchange<br>plain text: iXchange</div>
+    <div><b>Date</b>18 December 2026</div>
+    <div><b>Status</b>Draft for founder review. Rates, fees, limits and legal text are placeholders.</div>
+  </div>
+</section>
+
+<h2 style="border:0;margin-top:0">Contents</h2>
+<ol class="toc">
+  <li>Name and brand</li><li>Problem, goals, success metrics</li><li>Users and admin roles</li><li>Scope: v1 and later</li>
+  <li>Functional requirements</li><li>Rate engine and the rate APIs</li><li>Referral programme</li><li>Speed monitoring and Telegram alerts</li>
+  <li>Non-functional requirements</li><li>Recommended stack (the "best language")</li><li>System architecture</li><li>Data model and ledger</li>
+  <li>Data-flow diagrams (DFD)</li><li>Security, AML and the algorithms</li><li>Regulatory checklist</li><li>Web performance plan (fixing the lag)</li>
+  <li>Design system</li><li>Delivery plan</li><li>Open questions</li><li>Competitor patterns adopted</li>
+</ol>
+
+<!-- ============ 1 NAME ============ -->
+<h2>1. Name and brand</h2>
+<p><b>Decision: !Xchange.</b> Flipping the <b>B</b> and <b>S</b> of BigSwift gives the mark <b>!X</b>; add "change" and the name is <b>!Xchange</b>, read "exchange" with a bang. Where "!" can't be used (domains, app-store listings, usernames, search), write it <b>iXchange</b>, as in the GitHub repo <code>i-xchange</code>. Customer handles end in <code>.ix</code> (e.g. <code>@tolu.ix</code>) and trade references start with <code>IX-</code>.</p>
+<table>
+  <tr><th style="width:18%">Name</th><th>Why it works</th><th style="width:20%">Logo fit</th><th style="width:20%">Watch out</th></tr>
+  <tr><td><b>!Xchange</b> <span class="pill g">Chosen</span></td><td>Keeps your "!X" idea and says what you do. Plain form iXchange for domains and stores.</td><td>Mark "!X" + word "change".</td><td>Teach people to say "exchange"; check CAC, trademark, ixchange domains.</td></tr>
+  <tr><td><b>BangX</b></td><td>"!X" read aloud ("bang"). Short and punchy.</td><td>Logo is the name.</td><td>Doesn't say "exchange".</td></tr>
+  <tr><td><b>SwiftX</b></td><td>Keeps the equity your customers already know.</td><td>Good.</td><td>"Swift" is crowded; SWIFT is a bank network.</td></tr>
+  <tr><td><b>Xwift</b></td><td>Unique spelling, easy to trademark.</td><td>Good.</td><td>People will misspell it.</td></tr>
+  <tr><td><b>Kudix</b></td><td>"Kudi" (money in Hausa) + X.</td><td>OK.</td><td>Similar names exist.</td></tr>
+</table>
+<p><b>Logo:</b> a cobalt app-icon tile holding a tapered orange "!" and a white "X" whose two strokes differ slightly in weight, for a sense of motion. Files: <code>web/assets/logo/mark.svg</code>, <code>lockup.svg</code>, <code>mark-mono.svg</code>.</p>
+<p><b>Brand colours</b> (white + blue base, one complement): cobalt blue <span class="mono">#2446FF</span> for actions and brand, deep navy <span class="mono">#0B1640</span> for text, white and ice <span class="mono">#F5F7FF</span> for surfaces, and signal orange <span class="mono">#FF7A1A</span>, blue's opposite on the colour wheel, used sparingly for the "!" and highlights. The logo is a blue tile with an orange "!" and a white "X".</p>
+
+<!-- ============ 2 PROBLEM ============ -->
+<h2>2. Problem, goals, success metrics</h2>
+<h3>Problem today</h3>
+<ul>
+  <li>Trades run over WhatsApp: no identity checks, no audit trail and no limits. That is an AML and fraud exposure, and you can't "drop the person's details" to the authorities when asked.</li>
+  <li>Reach is capped by how many chats the team can answer. Rates are sent by hand, so they're slow and inconsistent.</li>
+  <li>Customers can't see where their money is. Every "has it gone?" costs a message and trust.</li>
+</ul>
+<h3>Goals</h3>
+<table>
+  <tr><th>Goal</th><th>Metric</th><th>Target (first 6 months after launch)</th></tr>
+  <tr><td>Move every trade off WhatsApp</td><td>Share of volume through the app</td><td>100% of new trades by month 2</td></tr>
+  <tr><td>Know every customer</td><td>Trades by KYC-verified users</td><td>100% (hard rule)</td></tr>
+  <tr><td>Be fast</td><td>Deposit confirmed → wallet credited, median / 95th pct</td><td>under 1 min / under 3 min</td></tr>
+  <tr><td>Be fast</td><td>Withdrawal → bank paid, median / 95th pct</td><td>under 2 min / under 5 min</td></tr>
+  <tr><td>Grow reach</td><td>Monthly active traders</td><td>3× the current WhatsApp list</td></tr>
+  <tr><td>Grow through referrals</td><td>Share of new users referred</td><td>30% or more</td></tr>
+  <tr><td>Be trusted</td><td>Support first reply, median</td><td>under 2 min (desk hours)</td></tr>
+</table>
+
+<!-- ============ 3 USERS ============ -->
+<h2>3. Users and admin roles</h2>
+<table>
+  <tr><th>Who</th><th>Needs</th></tr>
+  <tr><td><b>Retail seller</b> (freelancer, remote worker, $20–$2k)</td><td>Fair rate, money in the bank fast, a simple flow, someone to talk to.</td></tr>
+  <tr><td><b>High-volume trader</b> ($10k+)</td><td>Best tier rates, high limits, priority desk, statements.</td></tr>
+  <tr><td><b>Referrer</b></td><td>An easy invite link, and to see who has qualified.</td></tr>
+  <tr><td><b>Admin roles</b> (least privilege, every action logged)</td><td><b>Rates desk</b> (rates.write) · <b>Ops / payouts</b> (trades.ops, payouts.approve) · <b>Compliance</b> (kyc.review, aml.case, user.freeze, report.export) · <b>Support</b> (chat, read-only trades) · <b>Super admin</b> (roles; 2 people needed for sensitive changes)</td></tr>
+</table>
+
+<!-- ============ 4 SCOPE ============ -->
+<h2>4. Scope</h2>
+<div class="two">
+  <div class="callout"><b>v1 (launch)</b><ul>
+    <li>Sign-up, tiered KYC, PIN, biometrics, 2FA</li>
+    <li>Sell USDT, USDC, BTC, ETH, SOL, BNB, TRX on their main networks</li>
+    <li>Admin-set tiered rates, 60s quote lock</li>
+    <li>NGN wallet; withdraw to any Nigerian bank</li>
+    <li>Send crypto on-chain; send NGN by @ID</li>
+    <li>Bills: airtime, data, electricity, cable</li>
+    <li>Referrals ($0.50 at $100)</li>
+    <li>In-app support chat; admin inbox</li>
+    <li>Telegram alerts; speed dashboard</li>
+    <li>Admin console; landing page with live rates and rate calculator</li>
+    <li>SEO rate pages per coin ("USDT to naira today") with an amount → payout table</li>
+    <li>Desktop → phone handoff: QR code to download the app</li>
+  </ul></div>
+  <div class="callout warn"><b>Later</b><ul>
+    <li>Automated rates (market feed + inventory + volatility)</li>
+    <li>Buy crypto with naira</li>
+    <li>Gift cards</li>
+    <li>Hold crypto balances / USD wallet</li>
+    <li>Business: OTC/VIP desk, crypto invoices, API with sandbox (Individual / Business switch on the site)</li>
+    <li>Swap crypto-to-crypto</li>
+    <li>Rewards points (e.g. 1 point per $1 sold, cash out at 1,000)</li>
+    <li>Virtual dollar cards</li>
+    <li>Pidgin and Yoruba, dark mode</li>
+  </ul></div>
+</div>
+
+<!-- ============ 5 FR ============ -->
+<h2 class="pb">5. Functional requirements</h2>
+<p class="small">IDs are stable, so tickets can reference them. "Must" = launch blocker.</p>
+<h3>5.1 Sign-up, KYC and access</h3>
+<table>
+  <tr><th style="width:9%">ID</th><th>Requirement</th></tr>
+  <tr><td>AUTH-1</td><td>Must: sign up with legal name, phone (OTP), email (OTP), unique <b>@ID</b> (3–20 chars, a–z, 0–9, dot) and optional referrer @ID.</td></tr>
+  <tr><td>AUTH-2</td><td>Must: 4–6 digit transaction PIN plus biometrics on device; TOTP 2FA required from Tier 2 up.</td></tr>
+  <tr><td>AUTH-3</td><td>Must: device binding. A new device triggers OTP + selfie re-check and a <b>24-hour hold on withdrawals and on-chain sends</b>. The same hold applies after a PIN, password, phone or email change.</td></tr>
+  <tr><td>KYC-1</td><td>Must: tiers below. No trade before Tier 1. Limits are configurable by admin.</td></tr>
+  <tr><td>KYC-2</td><td>Must: bank accounts for withdrawal must match the KYC name (fuzzy match score of 85 or more, else manual review).</td></tr>
+  <tr><td>KYC-3</td><td>Must: screen every user against sanctions and PEP lists at onboarding and daily after that.</td></tr>
+  <tr><td>KYC-4</td><td>Must: compliance can freeze, unfreeze and export a full customer file (identity, devices, IPs, trades, wallets, chat) for law-enforcement requests.</td></tr>
+</table>
+<table>
+  <tr><th>Tier</th><th>Checks</th><th>Daily limit (placeholder)</th></tr>
+  <tr><td>1</td><td>Phone, email, BVN <i>or</i> NIN (name + date of birth match), selfie liveness matched to the BVN/NIN photo</td><td>$1,000 sell · ₦1.5m withdraw</td></tr>
+  <tr><td>2</td><td>Tier 1 + both BVN and NIN, home address, TOTP</td><td>$10,000 sell · ₦15m withdraw</td></tr>
+  <tr><td>3</td><td>Tier 2 + government ID document, proof of address, source-of-funds statement, manual compliance review</td><td>Custom (above $10k)</td></tr>
+</table>
+
+<h3>5.2 Wallet, sell, withdraw, send, bills</h3>
+<table>
+  <tr><th style="width:9%">ID</th><th>Requirement</th></tr>
+  <tr><td>WAL-1</td><td>Must: every user has one NGN balance, held in a <b>double-entry ledger</b> (section 12). Balances are never edited directly.</td></tr>
+  <tr><td>SELL-1</td><td>Must: the user picks asset + network and enters an amount; the app shows the tier, rate and NGN amount before any deposit.</td></tr>
+  <tr><td>SELL-2</td><td>Must: "Lock rate" creates a <b>quote</b> (60s to accept). Once accepted, the rate is held for a deposit that arrives within 30 minutes and within ±2% of the quoted amount. Outside that, the live rate applies and the user is told before crediting.</td></tr>
+  <tr><td>SELL-3</td><td>Must: each user gets a personal deposit address per network (no memo mix-ups). The network is shown on every address with a wrong-network warning.</td></tr>
+  <tr><td>SELL-4</td><td>Must: credit after the confirmation threshold per chain (admin-set; e.g. TRON 20, BSC 15, Ethereum 12, Solana finalized, Bitcoin 2; above $10k on Bitcoin, 3), <b>and</b> after the AML wallet screen passes. A high-risk result holds the funds and opens a compliance case.</td></tr>
+  <tr><td>SELL-5</td><td>Must: <b>Autopilot settlement</b>. A switch on Home: "send every credit straight to my bank". When on, each credited sale is paid to the default bank automatically (same limits and risk checks). This is the most-loved pattern on rival apps such as Breet.</td></tr>
+  <tr><td>SELL-6</td><td>Must: minimum sell $5 equivalent (admin-set per asset). Below-minimum deposits are held and added to the next deposit, never lost.</td></tr>
+  <tr><td>WD-1</td><td>Must: withdraw to saved, name-matched Nigerian bank accounts. Name enquiry runs before saving. Fee and daily remaining limit are shown.</td></tr>
+  <tr><td>WD-2</td><td>Must: every payout carries an idempotency key; status is tracked by provider webhook plus polling; failed payouts are reversed in the ledger automatically.</td></tr>
+  <tr><td>WD-3</td><td>Must: payouts above a threshold (e.g. ₦5m) or flagged by risk rules wait in the admin approval queue.</td></tr>
+  <tr><td>SEND-1</td><td>Must: send NGN to another user by @ID. Instant, free, ledger-internal; recipient name is shown before confirming.</td></tr>
+  <tr><td>SEND-2</td><td>Should (v1.1, once crypto balances exist): send crypto on-chain to any address, with address-format check per network, fee shown, address-book allowlist, and a 24h cool-off for new addresses.</td></tr>
+  <tr><td>BILL-1</td><td>Must: airtime, data, electricity (prepaid token shown and saved), cable TV through one bills provider. Receipts in history.</td></tr>
+  <tr><td>TX-1</td><td>Must: every trade shows a live stage timeline (deposit seen → confirming → risk check → credited → paying bank → paid) with timestamps and on-chain hash or bank session ID. Downloadable receipt.</td></tr>
+</table>
+<div class="callout warn"><b>Note on "send from your wallet to any wallet address":</b> v1 is sell-only, so users don't hold crypto with you; it's converted to naira on arrival. Sending crypto out needs a crypto balance (custody), which raises regulatory and security load. Recommended: launch with NGN sends by @ID, and add on-chain sends in v1.1 once custody, travel-rule and insurance are in place.</div>
+
+<h3>5.3 Support chat, notifications, admin</h3>
+<table>
+  <tr><th style="width:9%">ID</th><th>Requirement</th></tr>
+  <tr><td>CHAT-1</td><td>Must: in-app chat (text, images, PDF receipts) between a user and the desk. A chat started from a trade is <b>linked to that trade</b>, so the agent sees its details.</td></tr>
+  <tr><td>CHAT-2</td><td>Must: admin inbox with assignment, saved replies, internal notes, status (open / waiting / resolved) and a first-reply SLA timer. Staff never ask for PIN, OTP or password; the app states this in the chat header.</td></tr>
+  <tr><td>NOTIF-1</td><td>Must: push + in-app + email for credits, payouts, logins from new devices and security changes. SMS only for OTP.</td></tr>
+  <tr><td>ADM-1</td><td>Must: role-based console. Rates desk, live trades, payout approvals, KYC queue, AML cases, users, chat, referrals, settings, audit log.</td></tr>
+  <tr><td>ADM-2</td><td>Must: <b>the rates screen always shows the current market reference</b> for USDT, USDC, BTC, ETH, SOL, BNB, TRX next to your tier rates, with the spread per cell and a warning below the floor.</td></tr>
+  <tr><td>ADM-3</td><td>Must: every admin write (rate publish, freeze, payout approval, limit change) is in an append-only audit log with who, when, before and after.</td></tr>
+</table>
+
+<!-- ============ 6 RATE ENGINE ============ -->
+<h2 class="pb">6. Rate engine</h2>
+<h3>6.1 Tiers (admin-set now, automated later)</h3>
+<p>Each asset has four tiers by the USD value of the trade. Bigger trades get a better rate (a thinner spread). Bands are admin-configurable; defaults:</p>
+<table>
+  <tr><th>Tier</th><th>Band (USD value)</th><th>Default target spread vs market</th><th>Example USDT rate (market ₦1,377)</th></tr>
+  <tr><td>T1</td><td>$1 – $100</td><td>2.0%</td><td>₦1,349</td></tr>
+  <tr><td>T2</td><td>$100.01 – $1,000</td><td>1.4%</td><td>₦1,357</td></tr>
+  <tr><td>T3</td><td>$1,000.01 – $10,000</td><td>1.0%</td><td>₦1,363</td></tr>
+  <tr><td>T4</td><td>$10,000.01 +</td><td>0.75%</td><td>₦1,366</td></tr>
+</table>
+<p class="small">Market figure is CoinGecko's USDT/NGN as read by the admin prototype on 18 Dec 2026; you set the real rates.</p>
+
+<h3>6.2 Quote algorithm</h3>
+<pre>quote(asset, network, usdValue, user):
+  tier      = first tier where usdValue ≤ tier.max            # bands are inclusive
+  base      = publishedRate[asset][tier]                       # set by the rates desk
+  rate      = base + loyaltyBoost(user)                        # optional, capped (e.g. +₦3)
+  guard     : if (market[asset] − rate) / market[asset] &lt; FLOOR (0.5%)  → block publish / alert
+              if market moved &gt; 1% since publish → auto-pause quotes for that asset + Telegram alert
+  ngn       = floor(usdValue × rate)                           # always round in the house's favour
+  return Quote{id, asset, network, tier, rate, ngn, expiresAt: now + 60s, holdUntil: accept + 30min}</pre>
+<ul>
+  <li><b>Tier boundary fairness:</b> a deposit is priced on what actually arrives. If 1,000.50 USDT arrives against a T2 quote, it is credited at T3 (better for the user, which builds trust).</li>
+  <li><b>Suggestion algorithm (in the admin prototype):</b> <code>suggested = floor(market × (1 − targetSpread[tier]))</code>. The admin reviews and publishes; nothing auto-publishes in v1.</li>
+  <li><b>Automation (phase 2):</b> <code>spread = baseSpread[tier] + k₁·volatility₁ₕ + k₂·(1 − floatNGN / targetFloat) − k₃·competitorGap</code>, clamped to [floor, ceiling]. Rates widen when the market is jumpy or the naira float runs low, and tighten when competitors beat you.</li>
+</ul>
+
+<h3>6.3 Where Nigerian platforms get rates</h3>
+<p>Most Nigerian desks price from three references: the <b>global USD price</b> of the coin, the <b>USDT/NGN market</b> (exchange order books and P2P), and their own <b>inventory and margin</b>. Recommended setup: CoinGecko for global prices, one or two NGN order books for USDT/NGN, and Binance P2P as a "street rate" sanity check.</p>
+<table>
+  <tr><th style="width:20%">Source</th><th>What it gives</th><th style="width:30%">Use it for</th></tr>
+  <tr><td><b>CoinGecko API</b></td><td>Aggregated prices in USD and NGN for every major coin. Free tier with rate limits; paid plans for production SLAs. <span class="pill g">wired into the admin prototype</span></td><td>Global price of BTC/ETH/SOL…, and a USDT/NGN reference</td></tr>
+  <tr><td><b>Quidax API</b></td><td>Nigerian exchange order books and tickers (e.g. USDT/NGN). Quidax holds SEC conditional approval and ended P2P in Jan 2026.</td><td>Local USDT/NGN market rate</td></tr>
+  <tr><td><b>Luno API</b></td><td>Public tickers including NGN pairs. Also has SEC conditional approval.</td><td>Second local reference</td></tr>
+  <tr><td><b>Busha</b>, <b>Yellow Card</b></td><td>Nigerian/African businesses with B2B APIs (rates, on/off-ramp). Partner access.</td><td>Liquidity partner + rate check</td></tr>
+  <tr><td><b>Binance P2P / Bybit P2P</b></td><td>Public advert listings for USDT/NGN. No official API: the endpoints are undocumented and can change or block.</td><td>"Street rate" signal only, never the sole source</td></tr>
+  <tr><td><b>CoinMarketCap API</b></td><td>Aggregated prices, alternative to CoinGecko.</td><td>Fallback global price</td></tr>
+</table>
+<div class="callout warn">I confirmed the CoinGecko endpoint works (the admin prototype reads it live). I did <b>not</b> confirm current developer access, terms or pricing for the other APIs above; check each provider's docs before you build on it. The rates service should take at least two sources and use the median, so one bad feed can't move your price.</div>
+
+<!-- ============ 7 REFERRAL ============ -->
+<h2>7. Referral programme</h2>
+<p><b>Rule:</b> when a referred user is KYC-verified and their completed sell volume reaches <b>$100</b>, the referrer earns <b>$0.50</b>, paid once per referred user. Paid in NGN at the T1 rate, into the referrer's wallet.</p>
+<h3>Why it's in your favour</h3>
+<ul>
+  <li>You only pay after $100 of volume. At a ~1.5% average spread, $100 earns you about $1.50, so the $0.50 costs about a third of the first margin. Every trade after that is pure gain.</li>
+  <li>Make it <b>withdrawable only after the referrer has made a trade in the last 30 days</b>. That keeps referrers trading too.</li>
+  <li>Optional later: a monthly leaderboard bonus instead of raising the per-referral amount.</li>
+</ul>
+<h3>Abuse controls (must)</h3>
+<ul>
+  <li>Referred user must be a different person: different BVN/NIN, device fingerprint, bank account and selfie face-match. Same household IP is allowed but flagged.</li>
+  <li>Volume counts only for <b>completed, non-reversed</b> sells; self-transfers by @ID don't count.</li>
+  <li>Cap per referrer per month (e.g. $50) before manual review; a velocity spike opens a review case.</li>
+  <li>Bonus lands as a ledger entry on a <code>marketing:referrals</code> expense account, so cost is reportable.</li>
+</ul>
+
+<!-- ============ 8 SPEED + TELEGRAM ============ -->
+<h2>8. Speed monitoring and Telegram alerts</h2>
+<p>Every trade records a timestamp for each stage: <code>quote_accepted, deposit_seen, confirmed, screened, credited, payout_requested, payout_paid</code>. From these the system computes the median, 90th and 95th percentile per stage, per asset, per network, per payout provider and per hour of day. That shows exactly where time is lost (chain, screening, payout provider or desk approval).</p>
+<table>
+  <tr><th>Telegram alert (desk group, via bot)</th><th>Trigger (configurable)</th></tr>
+  <tr><td>🔴 Slow trade</td><td>Credit stage over 3 min, or payout stage over 5 min, after the confirmation threshold</td></tr>
+  <tr><td>🔴 Payout failed</td><td>Provider returns failure or no final status after 10 min</td></tr>
+  <tr><td>🔴 AML hit</td><td>Wallet risk score high or a sanctions match</td></tr>
+  <tr><td>🟠 Low float</td><td>NGN payout balance below the threshold (e.g. ₦10m) or hot wallet above its cap</td></tr>
+  <tr><td>🟠 Rate risk</td><td>Market moved over 1% since publish, or a spread under the floor</td></tr>
+  <tr><td>🟠 Queue</td><td>KYC manual review waiting over 10 min; chat unanswered over 3 min</td></tr>
+  <tr><td>🟢 Large trade</td><td>Single trade over $5,000</td></tr>
+  <tr><td>🟢 Daily summary</td><td>08:00 and 20:00: volume, trades, margin, p50/p95 speeds, top issues</td></tr>
+</table>
+<p><b>Implementation:</b> a dedicated <code>notifier</code> worker consumes domain events from the queue and calls Telegram Bot API <code>sendMessage</code> to a private group, retrying with backoff and deduplicating on the event ID. Alerts carry <b>no personal data</b> beyond @ID and trade ref, with a link into the admin console. The bot token lives in the secrets manager, and admins can acknowledge an alert with an inline button (logged).</p>
+
+<!-- ============ 9 NFR ============ -->
+<h2 class="pb">9. Non-functional requirements</h2>
+<table>
+  <tr><th>Area</th><th>Requirement</th></tr>
+  <tr><td>Availability</td><td>99.9% monthly for API; payouts degrade gracefully (queue, never lose).</td></tr>
+  <tr><td>Scale</td><td>Built for 100k users / 10k trades a day on day one, horizontally scalable to 1M users without rewrite (stateless API, partitioned events).</td></tr>
+  <tr><td>Latency</td><td>API p95 under 300 ms; quote under 150 ms; app screens interactive under 100 ms after tap.</td></tr>
+  <tr><td>Web performance</td><td>Landing page: LCP under 2.0 s on 4G mid-range Android, CLS under 0.05, INP under 200 ms, 60 fps scrolling. JS under 30 KB gzipped on first load.</td></tr>
+  <tr><td>Correctness</td><td>Ledger always balances (sum of entries per transaction = 0), checked continuously; daily reconciliation against chain and bank statements.</td></tr>
+  <tr><td>Data</td><td>Encrypted at rest and in transit; KYC and transaction records kept at least 5 years after the relationship ends (Nigerian AML law).</td></tr>
+  <tr><td>Accessibility</td><td>WCAG 2.2 AA contrast; reduced-motion setting respected; full keyboard access on web.</td></tr>
+  <tr><td>Maintainability</td><td>Modules with clear boundaries, shared typed contracts, 80% coverage on money paths, every money path idempotent.</td></tr>
+</table>
+
+<!-- ============ 10 STACK ============ -->
+<h2>10. Recommended stack (the "best language")</h2>
+<div class="callout"><b>Recommendation: TypeScript end-to-end.</b> One language for mobile, web, admin and backend means one team, shared types and validation between client and server, and the largest hiring pool in Nigeria. It is fast enough for this workload: the bottleneck is blockchains and banks, not CPU. If one service ever needs raw throughput (for example a chain indexer), write just that one in <b>Go</b> behind the same event contracts.</div>
+<table>
+  <tr><th style="width:22%">Layer</th><th>Choice</th><th style="width:34%">Why</th></tr>
+  <tr><td>Mobile app</td><td><b>React Native + Expo</b> (iOS and Android), Reanimated for 60 fps animation</td><td>One codebase, native feel, over-the-air fixes</td></tr>
+  <tr><td>Landing + admin web</td><td><b>Next.js</b> (static landing, admin as authenticated app)</td><td>Fast static pages; shared UI package</td></tr>
+  <tr><td>Backend</td><td><b>NestJS</b> (Node.js 22 LTS) modular monolith</td><td>Clear modules, DI, guards for roles; split into services only when needed</td></tr>
+  <tr><td>Contracts</td><td><b>Zod</b> schemas + OpenAPI, in a shared package</td><td>Same validation on phone and server</td></tr>
+  <tr><td>Database</td><td><b>PostgreSQL 16</b> (ledger, users, trades), Prisma or Drizzle</td><td>ACID transactions for money; strong constraints</td></tr>
+  <tr><td>Cache / rate-limit</td><td><b>Redis</b></td><td>Quotes, sessions, token buckets, presence for chat</td></tr>
+  <tr><td>Workflows / queues</td><td><b>Temporal</b> (or BullMQ to start)</td><td>Durable multi-step flows (deposit → credit → payout) with retries that survive crashes</td></tr>
+  <tr><td>Realtime</td><td><b>WebSockets</b> (Socket.IO) via Redis adapter</td><td>Chat, live trade status, admin dashboard</td></tr>
+  <tr><td>Infra</td><td><b>AWS</b> (af-south-1 Cape Town or eu-west), ECS Fargate or EKS, RDS, ElastiCache, KMS, Secrets Manager; <b>Cloudflare</b> in front</td><td>Managed, close to Nigeria, KMS for key encryption</td></tr>
+  <tr><td>Observability</td><td>OpenTelemetry → Grafana (Loki, Tempo, Prometheus); Sentry</td><td>Traces across every money step</td></tr>
+  <tr><td>Monorepo</td><td><b>Turborepo</b> + pnpm: <code>apps/mobile, apps/web, apps/admin, apps/api, packages/ui, packages/contracts, packages/rate-engine</code></td><td>Extremely reusable: one UI kit, one rate engine, one set of types</td></tr>
+</table>
+<h3>Providers to shortlist (pick one primary + one fallback each)</h3>
+<table>
+  <tr><th style="width:22%">Need</th><th>Candidates</th></tr>
+  <tr><td>Wallet infrastructure / custody</td><td>Fireblocks (MPC, enterprise), BitGo, Blockradar (Nigeria-focused), Tatum, Bitpowr</td></tr>
+  <tr><td>Chain AML screening</td><td>Chainalysis KYT, Elliptic, TRM Labs; lower-cost: Scorechain, AMLBot</td></tr>
+  <tr><td>KYC (BVN/NIN, liveness)</td><td>Smile ID, Dojah, Prembly (IdentityPass), Youverify, QoreID</td></tr>
+  <tr><td>NGN payouts + name enquiry</td><td>Paystack Transfers, Flutterwave, Monnify, Korapay, Fincra</td></tr>
+  <tr><td>Bills</td><td>VTpass, Flutterwave Bills, Baxi</td></tr>
+  <tr><td>Messaging</td><td>Termii (SMS OTP), Expo/FCM push, Postmark/SES email, Telegram Bot API</td></tr>
+</table>
+
+<!-- ============ 11 ARCHITECTURE ============ -->
+<h2 class="pb">11. System architecture</h2>
+<figure class="fig">
+<svg viewBox="0 0 760 566" width="100%" font-family="Inter, Arial" font-size="11">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6683"/></marker></defs>
+  <style>.b{fill:#fff;stroke:#2446ff;stroke-width:1.5}.c{fill:#f5f7ff;stroke:#dce2f3}.n{fill:#0b1640}.t{fill:#0b1640;font-weight:700}.s{fill:#5b6683;font-size:9.5px}.w{fill:#fff;font-weight:700}.l{stroke:#5b6683;stroke-width:1.2;fill:none;marker-end:url(#ar)}.o{fill:#fff5ec;stroke:#ff7a1a;stroke-width:1.5}</style>
+  <!-- clients -->
+  <text x="10" y="18" class="s" font-weight="700">CLIENTS</text>
+  <rect x="10" y="26" width="160" height="44" rx="10" class="b"/><text x="22" y="46" class="t">Mobile app</text><text x="22" y="60" class="s">React Native (iOS/Android)</text>
+  <rect x="180" y="26" width="160" height="44" rx="10" class="b"/><text x="192" y="46" class="t">Landing web</text><text x="192" y="60" class="s">Next.js static, live rates</text>
+  <rect x="350" y="26" width="160" height="44" rx="10" class="b"/><text x="362" y="46" class="t">Admin console</text><text x="362" y="60" class="s">Next.js, SSO + 2FA, IP allowlist</text>
+  <rect x="520" y="26" width="230" height="44" rx="10" class="o"/><text x="532" y="46" class="t">Telegram desk group</text><text x="532" y="60" class="s">alerts + acknowledge buttons</text>
+  <!-- edge -->
+  <rect x="10" y="92" width="500" height="34" rx="10" class="n"/><text x="22" y="113" class="w">Cloudflare: WAF · DDoS · bot rules · TLS 1.3 · rate limits</text>
+  <path d="M90 70V92M260 70V92M430 70V92" class="l"/>
+  <rect x="10" y="140" width="500" height="34" rx="10" class="n"/><text x="22" y="161" class="w">API gateway (NestJS): auth · RBAC · idempotency keys · request signing</text>
+  <path d="M260 126V140" class="l"/>
+  <!-- core -->
+  <rect x="10" y="188" width="740" height="196" rx="14" class="c"/>
+  <text x="22" y="206" class="s" font-weight="700">CORE (modular monolith, each module owns its tables; talks via events)</text>
+  <g>
+    <rect x="22" y="216" width="132" height="48" rx="9" class="b"/><text x="32" y="236" class="t">Identity + KYC</text><text x="32" y="250" class="s">tiers, devices, limits</text>
+    <rect x="164" y="216" width="132" height="48" rx="9" class="b"/><text x="174" y="236" class="t">Rate engine</text><text x="174" y="250" class="s">tiers, quotes, guards</text>
+    <rect x="306" y="216" width="132" height="48" rx="9" class="b"/><text x="316" y="236" class="t">Trades (sell)</text><text x="316" y="250" class="s">deposits, credit flow</text>
+    <rect x="448" y="216" width="132" height="48" rx="9" class="b"/><text x="458" y="236" class="t">Ledger</text><text x="458" y="250" class="s">double-entry, balances</text>
+    <rect x="590" y="216" width="148" height="48" rx="9" class="b"/><text x="600" y="236" class="t">Payouts + Bills</text><text x="600" y="250" class="s">bank, @ID, utilities</text>
+    <rect x="22" y="276" width="132" height="48" rx="9" class="b"/><text x="32" y="296" class="t">Risk + AML</text><text x="32" y="310" class="s">rules, scores, cases</text>
+    <rect x="164" y="276" width="132" height="48" rx="9" class="b"/><text x="174" y="296" class="t">Referrals</text><text x="174" y="310" class="s">qualify, pay, abuse</text>
+    <rect x="306" y="276" width="132" height="48" rx="9" class="b"/><text x="316" y="296" class="t">Support chat</text><text x="316" y="310" class="s">WebSocket, linked trades</text>
+    <rect x="448" y="276" width="132" height="48" rx="9" class="b"/><text x="458" y="296" class="t">Notifier</text><text x="458" y="310" class="s">push, email, Telegram</text>
+    <rect x="590" y="276" width="148" height="48" rx="9" class="b"/><text x="600" y="296" class="t">Admin + Audit</text><text x="600" y="310" class="s">RBAC, maker-checker</text>
+    <rect x="22" y="336" width="716" height="38" rx="9" class="o"/><text x="34" y="359" class="t">Workflow engine (Temporal) + event bus · outbox pattern · idempotent consumers · TradeCredited, PayoutPaid, SlowTrade</text>
+  </g>
+  <path d="M260 174V188" class="l"/>
+  <!-- data -->
+  <text x="10" y="404" class="s" font-weight="700">DATA</text>
+  <rect x="10" y="412" width="170" height="50" rx="10" class="b"/><text x="22" y="433" class="t">PostgreSQL</text><text x="22" y="448" class="s">primary + replica · ledger · PITR</text>
+  <rect x="190" y="412" width="120" height="50" rx="10" class="b"/><text x="202" y="433" class="t">Redis</text><text x="202" y="448" class="s">quotes, limits, presence</text>
+  <rect x="320" y="412" width="190" height="50" rx="10" class="b"/><text x="332" y="433" class="t">Object store (S3 + KMS)</text><text x="332" y="448" class="s">KYC images, receipts, chat files</text>
+  <path d="M260 384V412" class="l"/>
+  <!-- external -->
+  <text x="530" y="404" class="s" font-weight="700">PROVIDERS (behind adapters)</text>
+  <rect x="530" y="412" width="220" height="134" rx="10" class="c"/>
+  <text x="542" y="432" class="t">Wallet infra / MPC custody</text><text x="542" y="446" class="s">addresses, deposit webhooks, sweeps</text>
+  <text x="542" y="466" class="t">Chain screening (KYT)</text>
+  <text x="542" y="486" class="t">KYC: BVN/NIN, liveness</text>
+  <text x="542" y="506" class="t">Bank payouts + name enquiry</text>
+  <text x="542" y="526" class="t">Bills · SMS · market rate APIs</text>
+  <path d="M664 384V412" class="l"/>
+  <rect x="10" y="478" width="500" height="76" rx="10" class="c"/>
+  <text x="22" y="498" class="t">Platform</text>
+  <text x="22" y="516" class="s">KMS + Secrets Manager · OpenTelemetry → Grafana · Sentry</text><text x="22" y="530" class="s">CI/CD with SAST, dependency and secret scanning</text>
+  <text x="22" y="544" class="s">Separate prod / staging accounts · Terraform · restore drills</text>
+</svg>
+<figcaption>Figure 1. Architecture. Each provider sits behind an adapter interface (e.g. <code>PayoutProvider.send()</code>), so you can switch or fail over without touching business logic.</figcaption>
+</figure>
+<h3>Key design rules</h3>
+<ul>
+  <li><b>Money moves only through the ledger module</b>, inside a database transaction, with an idempotency key. No other module updates balances.</li>
+  <li><b>Outbox pattern:</b> state change and its event are written in one transaction; a relay publishes the event. No "credited but no alert" gaps.</li>
+  <li><b>Workflows, not cron:</b> each trade is a durable workflow (wait for deposit → wait for confirmations → screen → credit → optional payout), resumable after crashes, with timers that raise SlowTrade events.</li>
+  <li><b>Adapters for every provider</b> with health checks and automatic failover for payouts.</li>
+  <li><b>Hot / warm / cold wallets:</b> deposits sweep to an MPC hot wallet capped at about one day of outflow; anything above goes to cold storage needing 2-of-3 approvals.</li>
+</ul>
+
+<!-- ============ 12 DATA ============ -->
+<h2>12. Data model and ledger</h2>
+<pre>users(id, at_id UNIQUE, legal_name, phone, email, kyc_tier, status, referrer_id, created_at)
+kyc_checks(id, user_id, type[BVN|NIN|LIVENESS|ADDRESS|DOC], provider_ref, result, score, encrypted_payload, reviewed_by)
+devices(id, user_id, fingerprint_hash, trusted_at, last_ip, hold_until)
+bank_accounts(id, user_id, bank_code, account_no_enc, account_name, name_match_score, verified_at)
+deposit_addresses(id, user_id, asset, network, address, provider_ref)
+rate_tables(id, asset, tier, rate_ngn, published_by, published_at, market_ref)      -- append-only history
+quotes(id, user_id, asset, network, usd_value, tier, rate, ngn, expires_at, accepted_at, hold_until)
+trades(id, user_id, quote_id, asset, network, amount, tx_hash, confirmations, risk_score, stage, stage_times JSONB)
+payouts(id, user_id, trade_id NULL, bank_account_id, amount, fee, provider, provider_ref, idempotency_key UNIQUE, status)
+ledger_accounts(id, owner_type[user|house|provider|expense], owner_id, currency, kind)
+ledger_transactions(id, type, ref_type, ref_id, idempotency_key UNIQUE, created_at)
+ledger_entries(id, txn_id, account_id, amount_minor BIGINT, direction[D|C])   -- Σ per txn = 0 (CHECK via trigger)
+referrals(id, referrer_id, referee_id UNIQUE, qualifying_volume_usd, status, paid_txn_id)
+chats(id, user_id, trade_id NULL, assignee_id, status) · chat_messages(id, chat_id, sender, body, attachment_key)
+audit_log(id, actor_id, action, entity, before JSONB, after JSONB, ip, at)       -- append-only, hash-chained
+alerts(id, kind, severity, entity_ref, payload, sent_at, acked_by, acked_at)</pre>
+<p><b>Example ledger posting, a sale credited at ₦665,000:</b> debit <code>house:crypto_inventory</code> ₦665,000, credit <code>user:1234:ngn</code> ₦665,000. Withdrawal of ₦250,000 with a ₦50 fee: debit <code>user:ngn</code> ₦250,050, credit <code>provider:paystack:clearing</code> ₦250,000, credit <code>house:fee_income</code> ₦50. All amounts are integer kobo, never floats.</p>
+
+<!-- ============ 13 DFD ============ -->
+<h2 class="pb">13. Data-flow diagrams</h2>
+<p class="small">Notation: rectangles = external entities, rounded = processes, open-ended bars = data stores, arrows = data flows.</p>
+<figure class="fig">
+<svg viewBox="0 0 760 330" width="100%" font-family="Inter, Arial" font-size="11">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2446ff"/></marker></defs>
+  <style>.e{fill:#0b1640}.et{fill:#fff;font-weight:700}.p{fill:#2446ff}.pt{fill:#fff;font-weight:800;font-size:14px}.f{stroke:#2446ff;stroke-width:1.3;fill:none;marker-end:url(#a2)}.ft{fill:#0b1640;font-size:9.5px}</style>
+  <circle cx="380" cy="165" r="78" class="p"/><text x="380" y="160" text-anchor="middle" class="pt">0. !Xchange</text><text x="380" y="178" text-anchor="middle" fill="#fff" font-size="10">platform</text>
+  <rect x="20" y="40" width="130" height="40" class="e"/><text x="85" y="64" text-anchor="middle" class="et">Customer</text>
+  <rect x="20" y="250" width="130" height="40" class="e"/><text x="85" y="274" text-anchor="middle" class="et">Admin / Desk</text>
+  <rect x="610" y="20" width="140" height="40" class="e"/><text x="680" y="44" text-anchor="middle" class="et">Blockchains</text>
+  <rect x="610" y="80" width="140" height="40" class="e"/><text x="680" y="104" text-anchor="middle" class="et">KYC provider</text>
+  <rect x="610" y="140" width="140" height="40" class="e"/><text x="680" y="164" text-anchor="middle" class="et">Banks / payout</text>
+  <rect x="610" y="200" width="140" height="40" class="e"/><text x="680" y="224" text-anchor="middle" class="et">Bills provider</text>
+  <rect x="610" y="260" width="140" height="40" class="e"/><text x="680" y="284" text-anchor="middle" class="et">Telegram</text>
+  <rect x="300" y="280" width="160" height="40" class="e"/><text x="380" y="304" text-anchor="middle" class="et">Regulators (NFIU, SEC)</text>
+  <path d="M150 55 Q250 60 316 118" class="f"/><text x="170" y="48" class="ft">sign-up, KYC data, sell / withdraw / send / bill orders, chat</text>
+  <path d="M310 135 Q230 100 150 75" class="f"/><text x="170" y="108" class="ft">quotes, addresses, status, receipts, replies</text>
+  <path d="M150 265 Q240 250 316 210" class="f"/><text x="160" y="232" class="ft">rates, approvals, freezes, chat replies</text>
+  <path d="M320 222 Q240 290 150 282" class="f"/><text x="190" y="300" class="ft">dashboards, queues, audit</text>
+  <path d="M610 42 L448 128" class="f"/><text x="520" y="70" class="ft" transform="rotate(-28 520 70)">deposits, confirmations</text>
+  <path d="M458 150 L610 100" class="f"/><text x="490" y="130" class="ft">identity checks</text>
+  <path d="M458 168 L610 160" class="f"/><text x="500" y="158" class="ft">payout orders</text>
+  <path d="M458 185 L610 220" class="f"/><text x="490" y="212" class="ft">bill orders</text>
+  <path d="M440 215 L610 278" class="f"/><text x="480" y="258" class="ft">alerts</text>
+  <path d="M380 243 L380 280" class="f"/><text x="388" y="266" class="ft">STR / reports</text>
+</svg>
+<figcaption>Figure 2. DFD level 0 (context).</figcaption>
+</figure>
+
+<figure class="fig">
+<svg viewBox="0 0 760 360" width="100%" font-family="Inter, Arial" font-size="10.5">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2446ff"/></marker></defs>
+  <style>.e{fill:#0b1640}.et{fill:#fff;font-weight:700}.p{fill:#fff;stroke:#2446ff;stroke-width:1.6}.pt{fill:#0b1640;font-weight:800}.ps{fill:#5b6683;font-size:9px}.f{stroke:#2446ff;stroke-width:1.2;fill:none;marker-end:url(#a3)}.ft{fill:#0b1640;font-size:9px}.d{fill:#f5f7ff}.dl{stroke:#0b1640;stroke-width:1.2}.dt{fill:#0b1640;font-weight:700;font-size:10px}</style>
+  <rect x="10" y="150" width="96" height="40" class="e"/><text x="58" y="174" text-anchor="middle" class="et">Customer</text>
+  <rect x="10" y="20" width="96" height="40" class="e"/><text x="58" y="44" text-anchor="middle" class="et">Blockchain</text>
+  <rect x="654" y="150" width="96" height="40" class="e"/><text x="702" y="174" text-anchor="middle" class="et">Bank</text>
+  <rect x="654" y="290" width="96" height="40" class="e"/><text x="702" y="314" text-anchor="middle" class="et">Telegram</text>
+  <rect x="140" y="140" width="110" height="60" rx="14" class="p"/><text x="152" y="162" class="pt">1.0 Quote</text><text x="152" y="178" class="ps">tier + rate, 60s lock</text>
+  <rect x="140" y="20" width="110" height="60" rx="14" class="p"/><text x="152" y="42" class="pt">2.0 Detect</text><text x="152" y="58" class="ps">deposit + confirms</text>
+  <rect x="290" y="20" width="110" height="60" rx="14" class="p"/><text x="302" y="42" class="pt">3.0 Screen</text><text x="302" y="58" class="ps">wallet risk (KYT)</text>
+  <rect x="440" y="20" width="110" height="60" rx="14" class="p"/><text x="452" y="42" class="pt">4.0 Credit</text><text x="452" y="58" class="ps">price on arrival</text>
+  <rect x="500" y="140" width="120" height="60" rx="14" class="p"/><text x="512" y="162" class="pt">5.0 Payout</text><text x="512" y="178" class="ps">limits, risk, approve</text>
+  <rect x="440" y="280" width="140" height="60" rx="14" class="p"/><text x="452" y="302" class="pt">6.0 Monitor</text><text x="452" y="318" class="ps">stage timers, SLA</text>
+  <!-- stores -->
+  <g><rect x="140" y="250" width="130" height="26" class="d"/><path d="M140 250H270M140 276H270M140 250V276" class="dl"/><text x="150" y="267" class="dt">D1 Rate tables</text></g>
+  <g><rect x="290" y="140" width="130" height="26" class="d"/><path d="M290 140H420M290 166H420M290 140V166" class="dl"/><text x="300" y="157" class="dt">D2 Quotes / Trades</text></g>
+  <g><rect x="290" y="200" width="130" height="26" class="d"/><path d="M290 200H420M290 226H420M290 200V226" class="dl"/><text x="300" y="217" class="dt">D3 Ledger</text></g>
+  <g><rect x="290" y="300" width="120" height="26" class="d"/><path d="M290 300H410M290 326H410M290 300V326" class="dl"/><text x="300" y="317" class="dt">D4 Audit / cases</text></g>
+  <path d="M106 168H140" class="f"/><text x="108" y="160" class="ft">amount</text>
+  <path d="M205 250V200" class="f"/><text x="210" y="232" class="ft">rate</text>
+  <path d="M250 162H290" class="f"/><text x="254" y="136" class="ft">quote</text>
+  <path d="M106 40H140" class="f"/><text x="108" y="34" class="ft">tx</text>
+  <path d="M250 50H290" class="f"/><path d="M400 50H440" class="f"/><text x="404" y="44" class="ft">clean</text>
+  <path d="M345 80V140" class="f"/><text x="350" y="112" class="ft">hit → hold</text>
+  <path d="M480 80 Q420 150 410 200" class="f"/><text x="430" y="130" class="ft">post entries</text>
+  <path d="M530 80L560 140" class="f"/><text x="552" y="110" class="ft">auto-withdraw</text>
+  <path d="M620 170H654" class="f"/><text x="622" y="164" class="ft">order</text>
+  <path d="M654 182 Q630 210 600 200" class="f"/>
+  <path d="M420 213 Q480 215 500 190" class="f"/><text x="440" y="236" class="ft">debit</text>
+  <path d="M560 200V280" class="f"/><text x="566" y="244" class="ft">stage times</text>
+  <path d="M580 310H654" class="f"/><text x="590" y="304" class="ft">alerts</text>
+  <path d="M440 315H410" class="f"/>
+  <path d="M195 140 Q150 110 106 162" class="f"/><text x="110" y="120" class="ft">address</text>
+</svg>
+<figcaption>Figure 3. DFD level 1: sell → credit → payout, with monitoring. Every arrow into D3 (ledger) is an atomic, idempotent posting.</figcaption>
+</figure>
+
+<figure class="fig">
+<svg viewBox="0 0 760 170" width="100%" font-family="Inter, Arial" font-size="10.5">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2446ff"/></marker></defs>
+  <style>.e{fill:#0b1640}.et{fill:#fff;font-weight:700}.p{fill:#fff;stroke:#2446ff;stroke-width:1.6}.pt{fill:#0b1640;font-weight:800}.ps{fill:#5b6683;font-size:9px}.f{stroke:#2446ff;stroke-width:1.2;fill:none;marker-end:url(#a4)}.ft{fill:#0b1640;font-size:9px}.d{fill:#f5f7ff}.dl{stroke:#0b1640;stroke-width:1.2}.dt{fill:#0b1640;font-weight:700;font-size:10px}</style>
+  <rect x="10" y="60" width="96" height="40" class="e"/><text x="58" y="84" text-anchor="middle" class="et">Customer</text>
+  <rect x="140" y="50" width="120" height="60" rx="14" class="p"/><text x="152" y="72" class="pt">7.0 Verify</text><text x="152" y="88" class="ps">OTP, BVN/NIN, selfie</text>
+  <rect x="300" y="50" width="120" height="60" rx="14" class="p"/><text x="312" y="72" class="pt">8.0 Screen</text><text x="312" y="88" class="ps">sanctions, PEP, risk</text>
+  <rect x="460" y="50" width="120" height="60" rx="14" class="p"/><text x="472" y="72" class="pt">9.0 Monitor</text><text x="472" y="88" class="ps">velocity, patterns</text>
+  <rect x="640" y="60" width="110" height="40" class="e"/><text x="695" y="84" text-anchor="middle" class="et">NFIU (STR)</text>
+  <g><rect x="300" y="132" width="140" height="26" class="d"/><path d="M300 132H440M300 158H440M300 132V158" class="dl"/><text x="310" y="149" class="dt">D5 KYC vault (encrypted)</text></g>
+  <path d="M106 80H140" class="f"/><text x="108" y="74" class="ft">ID data</text>
+  <path d="M260 80H300" class="f"/><path d="M420 80H460" class="f"/><path d="M580 80H640" class="f"/><text x="588" y="74" class="ft">suspicious</text>
+  <path d="M200 110 Q220 145 300 145" class="f"/><text x="206" y="140" class="ft">encrypted record</text>
+</svg>
+<figcaption>Figure 4. DFD level 1: onboarding and AML. This flow is the reason for leaving WhatsApp: every customer and trade is identified, screened, monitored and reportable.</figcaption>
+</figure>
+
+<!-- ============ 14 SECURITY ============ -->
+<h2 class="pb">14. Security, AML and the algorithms</h2>
+<table>
+  <tr><th style="width:22%">Control</th><th>Algorithm / mechanism</th></tr>
+  <tr><td>Passwords, PINs</td><td><b>Argon2id</b> (m=64 MB, t=3, p=1) with per-user salt; PIN attempts: 5 tries, then a 30 min lock, escalating.</td></tr>
+  <tr><td>Sensitive fields (BVN, NIN, account numbers, KYC images)</td><td><b>AES-256-GCM envelope encryption</b>: per-record data key wrapped by AWS KMS. Searchable fields use a keyed <b>HMAC-SHA256</b> blind index (e.g. find user by BVN without storing it in clear).</td></tr>
+  <tr><td>Sessions</td><td>Short-lived access tokens (<b>JWT, EdDSA/Ed25519</b>, 10 min) + rotating refresh tokens (reuse detection revokes the whole family). Tokens bound to the device key.</td></tr>
+  <tr><td>Device binding</td><td>App generates a key pair in Secure Enclave / Android Keystore; money-moving requests are <b>signed</b> with it. App attestation (Play Integrity, App Attest); root/jailbreak detection.</td></tr>
+  <tr><td>2FA</td><td><b>TOTP (RFC 6238)</b> from Tier 2; passkeys later. SMS OTP only for sign-up and recovery.</td></tr>
+  <tr><td>Transport</td><td>TLS 1.3, HSTS, certificate pinning in the app.</td></tr>
+  <tr><td>Webhooks from providers</td><td>Verify <b>HMAC-SHA256 signature</b> + timestamp (reject if older than 5 min) + source IP allowlist; process idempotently by event ID.</td></tr>
+  <tr><td>Double-spend / double-pay</td><td>Idempotency keys on every money call; DB unique constraints; <code>SELECT … FOR UPDATE</code> on balance rows; ledger invariant Σ=0 enforced by trigger; nightly reconciliation (ledger ↔ chain ↔ bank).</td></tr>
+  <tr><td>Rate limiting</td><td><b>Token bucket</b> in Redis per IP, user and device (e.g. login 5/min, quote 30/min, withdraw 5/hour); Cloudflare bot rules in front.</td></tr>
+  <tr><td>Custody</td><td><b>MPC</b> (threshold signatures) hot wallet capped at ~1 day of outflow; cold storage 2-of-3 with keys held by different people; withdrawal address allowlists; sweeps on schedule.</td></tr>
+  <tr><td>Admin access</td><td>SSO + hardware keys, IP allowlist / VPN, RBAC least privilege, <b>maker-checker</b> (2 people) for rate tables over ±1%, payout approvals above ₦5m, freezes and role changes. Audit log <b>hash-chained</b> (each row stores SHA-256 of the previous) so edits are detectable.</td></tr>
+  <tr><td>Secure development</td><td>Threat model per feature, SAST + dependency + secret scanning in CI, signed builds, yearly external pen test, bug bounty after launch.</td></tr>
+</table>
+<h3>Risk scoring (transaction monitoring)</h3>
+<pre>risk = 0
++ 40  wallet screening: high-risk source (mixer, darknet, sanctioned, stolen funds)
++ 25  new device or security change in the last 24h
++ 20  amount &gt; 3× the user's 30-day average, or &gt; tier limit × 0.8
++ 15  velocity: &gt; 5 sells or &gt; 3 withdrawals in 1 hour
++ 15  structuring: several trades just under a tier or reporting threshold within 24h
++ 10  payout to a newly added bank account (&lt; 24h)
++ 10  IP / geolocation mismatch, VPN or TOR
++ 10  many accounts sharing one device, bank account or BVN
+score &lt; 30 → auto  ·  30–59 → hold payout + ops review  ·  ≥ 60 → freeze + compliance case (+ STR if confirmed)</pre>
+<p>Rules are data (stored in tables), so compliance can tune weights without a release. Every decision stores which rules fired, for audit and for training a model later.</p>
+
+<!-- ============ 15 REG ============ -->
+<h2>15. Regulatory checklist (confirm with a Nigerian fintech lawyer)</h2>
+<ul>
+  <li><b>SEC Nigeria:</b> digital asset businesses are regulated as securities activity (Investments and Securities Act 2025). Register or join the SEC's incubation/approval route (as Quidax and Luno have done) before launch.</li>
+  <li><b>CBN:</b> 2023 guidelines let banks open accounts for licensed VASPs; you need a compliant settlement bank account for payouts.</li>
+  <li><b>AML/CFT:</b> Money Laundering (Prevention and Prohibition) Act 2022: KYC, keep records at least 5 years, appoint a compliance officer, file suspicious-transaction reports with the <b>NFIU</b>, sanctions screening, travel rule for on-chain transfers.</li>
+  <li><b>Data:</b> Nigeria Data Protection Act 2023: privacy notice, lawful basis, a data protection officer, breach notification, and registration with the NDPC.</li>
+  <li><b>Tax and consumer:</b> VAT on fees; clear terms, complaint handling (FCCPC).</li>
+</ul>
+<div class="callout warn">This is a starting checklist from public information, not legal advice. Rules in this space changed often in 2024–2026; have counsel confirm before launch.</div>
+
+<!-- ============ 16 PERF ============ -->
+<h2 class="pb">16. Web performance plan (fixing the lag)</h2>
+<p>The prototype in <code>web/</code> follows these rules. Keep them in the production build:</p>
+<table>
+  <tr><th style="width:30%">Cause of lag</th><th>Fix (applied)</th></tr>
+  <tr><td>Heavy libraries (GSAP, Three.js, Lottie) and web fonts blocking first paint</td><td>No dependencies. One shared JS file (~4 KB gzipped), system fonts, CSS inline per page. Nothing render-blocking but one stylesheet.</td></tr>
+  <tr><td>Blank screen while loading</td><td><b>Blinking "!X" logo preloader</b>, pure CSS, hidden as soon as the page can respond (capped at 1.8 s so it can never become the lag).</td></tr>
+  <tr><td>Animating layout properties (top, width, margin)</td><td>Only <code>transform</code> and <code>opacity</code> animate, so the GPU composites them.</td></tr>
+  <tr><td>Scroll handlers doing work every event</td><td>Passive listeners + one <code>requestAnimationFrame</code> per effect, running <b>only while the effect is on screen</b> (IntersectionObserver).</td></tr>
+  <tr><td>Layout thrash (read-write-read in loops)</td><td>Read rects once per frame, then write transforms. Magnetic buttons cache rects and refresh only on scroll/resize.</td></tr>
+  <tr><td><code>backdrop-filter</code> blur on a sticky nav</td><td>Removed; a solid 92% white nav looks the same and costs nothing.</td></tr>
+  <tr><td>Rendering sections far below the fold</td><td><code>content-visibility: auto</code> skips their work until they're near the viewport.</td></tr>
+  <tr><td>Phones choking on scroll-jacking</td><td>The sideways section becomes a native swipe carousel under 720 px; all motion respects "reduce motion".</td></tr>
+</table>
+
+<h2>17. Design system</h2>
+<ul>
+  <li><b>Colour:</b> white base, cobalt blue <code>#2446FF</code> for actions, navy <code>#0B1640</code> for text, signal orange <code>#FF7A1A</code> accent; mint, amber and rose only for status.</li>
+  <li><b>Type:</b> Inter (or the system font), tight tracking on headlines, tabular numbers for all money.</li>
+  <li><b>Motion</b> (each used where it helps): scramble-in headline · magnetic primary buttons · tap → spinner → check on every confirm · screens grow out of the tapped element · + button opens an arc of actions · sideways-scroll feature story · draggable feature canvas · count-up on the rate calculator.</li>
+  <li><b>States on every screen:</b> default, loading, empty, error, success, offline.</li>
+  <li><b>Rules:</b> money is always shown before it moves; network shown on every address; staff never ask for PIN/OTP; nothing irreversible without PIN.</li>
+</ul>
+
+<h2>18. Delivery plan (indicative, team of 5–6)</h2>
+<table>
+  <tr><th>Phase</th><th>Weeks</th><th>Outcome</th></tr>
+  <tr><td>0. Foundations</td><td>1–3</td><td>Legal path started, providers chosen, monorepo, CI/CD, auth, ledger with tests, design system.</td></tr>
+  <tr><td>1. Core money</td><td>4–9</td><td>KYC tiers, deposit addresses, rate engine + admin rates, sell flow, NGN wallet, bank payouts, @ID transfers, audit log.</td></tr>
+  <tr><td>2. Ops and trust</td><td>10–13</td><td>Risk engine, compliance cases, support chat, Telegram alerts, speed dashboard, bills, referrals.</td></tr>
+  <tr><td>3. Launch</td><td>14–16</td><td>Pen test, load test, closed beta with your WhatsApp customers (migrate them with a bonus), then app-store release and public landing page.</td></tr>
+  <tr><td>4. After launch</td><td>17+</td><td>Rate automation, on-chain sends, buy crypto, gift cards.</td></tr>
+</table>
+
+<h2>19. Open questions for you</h2>
+<ol>
+  <li>Final name: !Xchange, or keep SwiftX for continuity? (Check CAC, trademark and domains first.)</li>
+  <li>Withdrawal fee: flat ₦50, free, or tiered?</li>
+  <li>Referral payout currency: credit $0.50 in NGN at T1, or show as USD?</li>
+  <li>Which assets and networks on day one? (Suggested: USDT on TRON/BSC/Ethereum/Solana, USDC on Ethereum/Solana/Base, BTC, ETH, SOL, BNB, TRX.)</li>
+  <li>Desk hours: 24/7, or daytime with auto-pause of large trades at night?</li>
+  <li>Custody partner budget: enterprise MPC (Fireblocks/BitGo) vs regional (Blockradar/Bitpowr)?</li>
+</ol>
+<h2>20. Competitor patterns adopted</h2>
+<p>Reviewed Breet, Jeroid, KWIQ and Cardtonic. Patterns adopted in this PRD and the prototypes (structure and features only, no brand assets): live calculator with tier chips (all four); autopilot bank settlement (Breet); one deposit address per coin and network (Breet); per-coin rate pages for SEO (Breet, KWIQ); numbered "how it works" steps near the top (all); in-app human chat linked to the trade (Jeroid); trust section with verification and screening (Jeroid, Cardtonic); QR handoff from desktop to app (Breet); regulatory disclosure in the footer (Breet, Cardtonic). Where they lead and we differ: transparent <b>tiered</b> rates, a visible <b>stage timer</b> on every trade, and <b>@ID</b> transfers.</p>
+<p class="small" style="margin-top:20px">Companion files: <code>web/index.html</code> (landing), <code>web/app.html</code> (clickable app prototype), <code>web/admin.html</code> (admin rates desk), <code>design/iXchange_Design_v1.0.pdf</code> (screens and flows).</p>
+</body>
+</html>

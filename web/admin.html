@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>!Xchange · Admin console</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/logo/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo/icon-180.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  body { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } .side { display: none; } }
+  .side { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--bg); }
+  .side .logo { padding: 0 8px 22px; }
+  .side a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; }
+  .side a.on, .side a:hover { background: var(--surface); color: var(--text); }
+  .side a .count { margin-left: auto; font-size: 11px; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 7px; border-radius: 999px; }
+  .side .me { margin-top: auto; padding: 12px; border-radius: 14px; background: var(--surface); font-size: 13px; }
+  main { padding: 26px clamp(18px, 3vw, 36px) 60px; min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .top h1 { font-size: 28px; letter-spacing: -.03em; margin: 0; }
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { padding: 18px; }
+  .kpi small { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .kpi strong { display: block; font-size: 30px; letter-spacing: -.03em; margin: 8px 0 4px; }
+  .kpi .d { font-size: 12px; font-weight: 700; }
+  .panel { padding: 20px; }
+  .panel-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .panel-h h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  .two { grid-template-columns: 1.55fr 1fr; }
+  @media (max-width: 1250px) { .two { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  .asset { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .asset i { width: 30px; height: 30px; border-radius: 10px; background: var(--raised); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+  .rate-in { width: 92px; height: 36px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); color: var(--text); font: 700 14px var(--font); padding: 0 10px; font-variant-numeric: tabular-nums; }
+  .rate-in:focus { outline: none; border-color: var(--primary); }
+  .rate-in.changed { border-color: var(--amber); }
+  .m { display: block; font-size: 11px; font-weight: 800; margin-top: 4px; }
+  .m.ok { color: var(--mint); } .m.low { color: var(--rose); } .m.high { color: var(--amber); }
+  .tbl-wrap { overflow-x: auto; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .src { font-size: 12px; color: var(--muted); }
+  .live-row td:first-child { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .timer { font: 800 14px var(--mono); }
+  .timer.slow { color: var(--rose); } .timer.mid { color: var(--amber); }
+  .bar { height: 6px; border-radius: 6px; background: var(--raised); overflow: hidden; width: 90px; }
+  .bar i { display: block; height: 100%; border-radius: 6px; background: var(--mint); transform-origin: left; }
+  .inbox { display: grid; grid-template-columns: 220px 1fr; height: 420px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .threads { border-right: 1px solid var(--line); overflow-y: auto; }
+  .thread { display: block; width: 100%; text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .thread.on { background: var(--raised); }
+  .thread b { display: flex; justify-content: space-between; font-size: 14px; }
+  .thread span { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  .convo { display: flex; flex-direction: column; min-width: 0; }
+  .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 80%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; background: var(--raised); }
+  .msg.me { align-self: flex-end; background: var(--primary); color: var(--on-primary); }
+  .msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 12px; }
+  .reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  .reply input { flex: 1; height: 40px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); color: var(--text); padding: 0 12px; font: inherit; }
+  .tg { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; }
+  .tg-msg { padding: 12px 14px; border-radius: 14px; background: #eef6fd; border-left: 3px solid #2aabee; font-size: 13px; line-height: 1.5; }
+  .tg-msg b { color: #1576b8; } .tg-msg time { float: right; color: var(--muted); font-size: 11px; }
+  .tg-msg.bad { border-left-color: var(--rose); } .tg-msg.warn { border-left-color: var(--amber); }
+  .audit { font-size: 13px; color: var(--muted); display: grid; gap: 6px; margin-top: 12px; max-height: 120px; overflow-y: auto; }
+  .audit b { color: var(--text); }
+  .switch { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .flash { animation: flash .9s var(--ease); }
+  @keyframes flash { 0% { background: rgba(36,70,255,.12); } 100% { background: transparent; } }
+</style>
+</head>
+<body>
+<div class="preloader" role="status" aria-label="Loading"><div><span data-logo="mark"></span><div class="preloader-bar"><i></i></div></div></div>
+
+<aside class="side">
+  <a href="index.html" class="logo" data-logo></a>
+  <a href="#rates" class="on">📈 Rates</a>
+  <a href="#speed">⏱ Live trades <span class="count" id="liveCount">0</span></a>
+  <a href="#inbox">💬 Support chat <span class="count">3</span></a>
+  <a href="#alerts">📣 Telegram alerts</a>
+  <a href="#">🛡 KYC queue <span class="count">12</span></a>
+  <a href="#">👥 Users</a>
+  <a href="#">🎁 Referrals</a>
+  <a href="#">⚙️ Settings</a>
+  <div class="me"><b>Desk admin</b><br><span class="muted">Role: rates.write, trades.ops</span></div>
+</aside>
+
+<main>
+  <div class="top">
+    <div><h1>Rates desk</h1><span class="src" id="mktStatus">Loading market prices…</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="suggestBtn">Suggest from market</button>
+      <button class="btn btn-primary btn-sm" id="publishBtn" data-confirm data-confirm-manual>Publish rates</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi"><small>USDT market (NGN)</small><strong class="tnum" id="kMkt">—</strong><span class="d muted" id="kMktSrc">reference</span></div>
+    <div class="card kpi"><small>Median deposit → credit</small><strong class="tnum" id="kP50">1m 12s</strong><span class="d" style="color:var(--mint)">target under 3m</span></div>
+    <div class="card kpi"><small>95th pct credit → bank paid</small><strong class="tnum" id="kP95">4m 05s</strong><span class="d" style="color:var(--amber)">target under 5m</span></div>
+    <div class="card kpi"><small>NGN payout float</small><strong class="tnum">₦48.2m</strong><span class="d muted">alert below ₦10m</span></div>
+  </div>
+
+  <div class="grid two">
+    <!-- RATE GRID -->
+    <section class="card panel" id="rates">
+      <div class="panel-h">
+        <h2>Buy rates by tier <span class="muted" style="font-weight:600;font-size:13px">(₦ you pay per $1)</span></h2>
+        <span class="pill"><span class="dot live" style="color:var(--mint)"></span> Market refresh 60s</span>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Asset</th><th>Market ₦/$</th><th id="th1"></th><th id="th2"></th><th id="th3"></th><th id="th4"></th></tr></thead>
+        <tbody id="rateBody"></tbody>
+      </table></div>
+      <div class="legend">
+        <span><b style="color:var(--rose)">Red</b> spread below floor (0.5%): you may lose money</span>
+        <span><b style="color:var(--mint)">Green</b> healthy</span>
+        <span><b style="color:var(--amber)">Amber</b> spread over 3%: rate may not be competitive</span>
+      </div>
+      <div class="audit" id="audit"></div>
+    </section>
+
+    <!-- TELEGRAM -->
+    <section class="card panel" id="alerts">
+      <div class="panel-h"><h2>Telegram alerts</h2><span class="pill" style="background:#eef6fd;color:#1576b8">@ixchange_desk_bot → Desk group</span></div>
+      <div class="tg" id="tg"></div>
+    </section>
+  </div>
+
+  <div class="grid two" style="margin-top:16px">
+    <!-- LIVE TRADES / SPEED -->
+    <section class="card panel" id="speed">
+      <div class="panel-h"><h2>Live trades and speed</h2><span class="switch">SLA: credit 3m · payout 5m</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Ref</th><th>User</th><th>Trade</th><th>Stage</th><th>Progress</th><th>Elapsed</th></tr></thead>
+        <tbody id="live"></tbody>
+      </table></div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="card panel" id="inbox">
+      <div class="panel-h"><h2>Support chat</h2><span class="muted" style="font-size:13px">Avg first reply 1m 48s</span></div>
+      <div class="inbox">
+        <div class="threads" id="threads"></div>
+        <div class="convo"><div class="msgs" id="msgs"></div><form class="reply" id="reply"><input placeholder="Reply… (type / for saved replies)" aria-label="Reply"><button class="btn btn-primary btn-sm">Send</button></form></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/brand.js"></script>
+<script>
+(function () {
+  /* ---------- config the backend will own ---------- */
+  var CG_IDS = { USDT: "tether", USDC: "usd-coin", BTC: "bitcoin", ETH: "ethereum", SOL: "solana", BNB: "binancecoin", TRX: "tron" };
+  var FLOOR = 0.005, CEIL = 0.03;                                   // spread guard rails
+  var TARGET_SPREAD = { t1: 0.020, t2: 0.014, t3: 0.010, t4: 0.0075 }; // suggestion algorithm per tier
+  var rates = JSON.parse(JSON.stringify(BX.rates)), published = JSON.parse(JSON.stringify(BX.rates));
+  // market NGN per $1 of each asset (demo fallback; replaced by live data when reachable)
+  var market = { USDT: 1351, USDC: 1349, BTC: 1352, ETH: 1352, SOL: 1352, BNB: 1352, TRX: 1352 }, usdPrice = {};
+
+  BX.tiers.forEach(function (t, i) { document.getElementById("th" + (i + 1)).textContent = t.label; });
+  var body = document.getElementById("rateBody");
+  function spreadClass(sp) { return sp < FLOOR ? "low" : sp > CEIL ? "high" : "ok"; }
+  function render() {
+    body.innerHTML = Object.keys(rates).map(function (a) {
+      var mk = market[a];
+      return "<tr><td><span class=\"asset\"><i>" + a.slice(0, 2) + "</i>" + a + "</span></td><td class=\"tnum\"><b>" + BX.ngn.format(mk) + "</b>" + (usdPrice[a] ? '<span class="m muted">$' + usdPrice[a].toLocaleString() + "</span>" : "") + "</td>" +
+        BX.tiers.map(function (t) {
+          var v = rates[a][t.id], sp = (mk - v) / mk;
+          return '<td><input class="rate-in' + (v !== published[a][t.id] ? " changed" : "") + '" data-a="' + a + '" data-t="' + t.id + '" value="' + v + '" inputmode="numeric" aria-label="' + a + " " + t.label + '"><span class="m ' + spreadClass(sp) + '">' + (sp * 100).toFixed(2) + "% spread</span></td>";
+        }).join("") + "</tr>";
+    }).join("");
+    document.getElementById("kMkt").textContent = BX.ngn.format(market.USDT);
+  }
+  body.addEventListener("input", function (e) {
+    var el = e.target; if (!el.dataset.a) return;
+    var v = parseFloat(el.value); if (!v) return;
+    rates[el.dataset.a][el.dataset.t] = v;
+    var sp = (market[el.dataset.a] - v) / market[el.dataset.a], m = el.nextElementSibling;
+    m.className = "m " + spreadClass(sp); m.textContent = (sp * 100).toFixed(2) + "% spread";
+    el.classList.toggle("changed", v !== published[el.dataset.a][el.dataset.t]);
+  });
+
+  // Suggestion algorithm: market × (1 − target spread for the tier), rounded down.
+  // Bigger tiers get a thinner spread, so a better rate. Admin still reviews and publishes.
+  document.getElementById("suggestBtn").addEventListener("click", function () {
+    Object.keys(rates).forEach(function (a) { BX.tiers.forEach(function (t) { rates[a][t.id] = Math.floor(market[a] * (1 - TARGET_SPREAD[t.id])); }); });
+    render(); body.classList.remove("flash"); void body.offsetWidth; body.classList.add("flash");
+  });
+
+  var audit = document.getElementById("audit");
+  function log(html) { audit.insertAdjacentHTML("afterbegin", "<div>" + html + "</div>"); }
+  log("<b>Desk admin</b> published 28 rates · 08:02");
+  var pub = document.getElementById("publishBtn");
+  pub.addEventListener("click", function () {
+    var changes = [];
+    Object.keys(rates).forEach(function (a) { BX.tiers.forEach(function (t) { if (rates[a][t.id] !== published[a][t.id]) changes.push(a + " " + t.label + ": " + published[a][t.id] + " → " + rates[a][t.id]); }); });
+    var risky = Object.keys(rates).some(function (a) { return BX.tiers.some(function (t) { return (market[a] - rates[a][t.id]) / market[a] < FLOOR; }); });
+    if (risky && !window.confirm("Some rates are below the 0.5% spread floor. Publish anyway? This is logged.")) return;
+    BX.confirm(pub, 900).then(function () {
+      published = JSON.parse(JSON.stringify(rates)); render();
+      var now = new Date().toTimeString().slice(0, 5);
+      log("<b>Desk admin</b> published " + (changes.length || "no") + " change" + (changes.length === 1 ? "" : "s") + " · " + now + (changes.length ? "<br>" + changes.slice(0, 3).join("<br>") + (changes.length > 3 ? "<br>+" + (changes.length - 3) + " more" : "") : ""));
+      tg("ok", "Rates published", changes.length + " change(s) by Desk admin. USDT top tier now ₦" + rates.USDT.t4 + ".");
+      setTimeout(function () { BX.resetButton(pub); }, 1200);
+    });
+  });
+
+  /* ---------- market reference: CoinGecko (free, CORS-enabled) with demo fallback ---------- */
+  function loadMarket() {
+    var url = "https://api.coingecko.com/api/v3/simple/price?ids=" + Object.values(CG_IDS).join(",") + "&vs_currencies=usd,ngn";
+    var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 6000);
+    fetch(url, { signal: ctl.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var usdtNgn = j.tether && j.tether.ngn;
+      Object.keys(CG_IDS).forEach(function (a) {
+        var d = j[CG_IDS[a]]; if (!d) return;
+        usdPrice[a] = d.usd;
+        market[a] = Math.round(d.ngn / d.usd); // NGN per $1 of this asset (implied FX)
+      });
+      if (usdtNgn) market.USDT = Math.round(usdtNgn);
+      document.getElementById("mktStatus").textContent = "Market: CoinGecko · updated " + new Date().toLocaleTimeString();
+      document.getElementById("kMktSrc").textContent = "CoinGecko, live";
+      render();
+    }).catch(function () {
+      document.getElementById("mktStatus").textContent = "Market: demo values (live source unreachable) · " + new Date().toLocaleTimeString();
+      document.getElementById("kMktSrc").textContent = "demo fallback";
+      render();
+    });
+  }
+  render(); loadMarket(); setInterval(function () { if (!document.hidden) loadMarket(); }, 60000);
+
+  /* ---------- Telegram alert feed (mirror of what the bot posts) ---------- */
+  var tgEl = document.getElementById("tg");
+  function tg(kind, title, text) {
+    var d = document.createElement("div"); d.className = "tg-msg " + (kind === "bad" ? "bad" : kind === "warn" ? "warn" : "");
+    d.innerHTML = "<time>" + new Date().toTimeString().slice(0, 5) + "</time><b></b><br><span></span>";
+    d.querySelector("b").textContent = (kind === "bad" ? "🔴 " : kind === "warn" ? "🟠 " : "🟢 ") + title;
+    d.querySelector("span").textContent = text;
+    tgEl.prepend(d); while (tgEl.children.length > 30) tgEl.lastChild.remove();
+  }
+  tg("ok", "Large trade", "@femi.ix sold 12,400 USDT (TRC-20) at tier $10k+ · ₦16,616,000");
+  tg("warn", "KYC queue", "12 users waiting over 10 minutes for manual review");
+  tg("ok", "New chat", "@tolu.ix: \"I sent 2,000 USDT 10 mins ago, still pending\"");
+
+  /* ---------- live trades with speed timers ---------- */
+  var STAGES = ["Awaiting deposit", "Confirming", "Risk check", "Credited", "Paying bank", "Paid"];
+  var trades = [
+    { ref: "IX-77412", user: "@tolu.ix", trade: "2,000 USDT", stage: 1, start: Date.now() - 95e3 },
+    { ref: "IX-77413", user: "@femi.ix", trade: "0.12 BTC", stage: 1, start: Date.now() - 260e3 },
+    { ref: "IX-77414", user: "@kemi.ix", trade: "350 USDC", stage: 4, start: Date.now() - 150e3 },
+    { ref: "IX-77415", user: "@seun.ix", trade: "80 USDT", stage: 2, start: Date.now() - 40e3 },
+    { ref: "IX-77416", user: "@ada.ix", trade: "5,500 USDT", stage: 4, start: Date.now() - 330e3, alerted: false },
+  ];
+  var liveEl = document.getElementById("live");
+  function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s"; }
+  function paintLive() {
+    var now = Date.now();
+    liveEl.innerHTML = trades.map(function (t) {
+      var el = now - t.start, sla = t.stage >= 4 ? 300e3 : 180e3, cls = t.stage === 5 ? "" : el > sla ? "slow" : el > sla * .7 ? "mid" : "";
+      return '<tr class="live-row"><td>' + t.ref + "</td><td>" + t.user + "</td><td><b>" + t.trade + '</b></td><td><span class="pill ' + (t.stage === 5 ? "ok" : cls === "slow" ? "bad" : "") + '">' + STAGES[t.stage] + '</span></td><td><div class="bar"><i style="transform:scaleX(' + (t.stage / 5) + ')"></i></div></td><td><span class="timer ' + cls + '">' + (t.stage === 5 ? fmt(t.end - t.start) : fmt(el)) + "</span></td></tr>";
+    }).join("");
+    document.getElementById("liveCount").textContent = trades.filter(function (t) { return t.stage < 5; }).length;
+  }
+  setInterval(function () {
+    if (document.hidden) return;
+    var now = Date.now();
+    trades.forEach(function (t) {
+      if (t.stage < 5 && Math.random() < .12) { t.stage++; if (t.stage === 5) t.end = now; }
+      var sla = t.stage >= 4 ? 300e3 : 180e3;
+      if (t.stage < 5 && now - t.start > sla && !t.alerted) { t.alerted = true; tg("bad", "Slow trade " + t.ref, t.user + " · " + t.trade + " stuck at \"" + STAGES[t.stage] + "\" for " + fmt(now - t.start)); }
+    });
+    paintLive();
+  }, 1000);
+  paintLive();
+
+  /* ---------- support chat ---------- */
+  var threads = [
+    { u: "@tolu.ix", tier: "Tier 2", ref: "IX-77412", msgs: [["sys", "Linked to trade IX-77412 · 2,000 USDT · Confirming"], ["them", "Hi, I sent 2,000 USDT 10 mins ago, still pending"]] },
+    { u: "@bola.ix", tier: "Tier 1", ref: "", msgs: [["them", "How do I raise my limit?"]] },
+    { u: "@chi.ix", tier: "Tier 1", ref: "IX-77390", msgs: [["sys", "Linked to trade IX-77390 · paid"], ["them", "Thank you!! fast as always"]] },
+  ];
+  var cur = 0, thEl = document.getElementById("threads"), msgsEl = document.getElementById("msgs");
+  function paintThreads() {
+    thEl.innerHTML = threads.map(function (t, i) { var last = t.msgs[t.msgs.length - 1][1]; return '<button class="thread' + (i === cur ? " on" : "") + '" data-i="' + i + '"><b>' + t.u + '<small class="muted">' + t.tier + "</small></b><span></span></button>"; }).join("");
+    [].forEach.call(thEl.children, function (b, i) { b.querySelector("span").textContent = threads[i].msgs[threads[i].msgs.length - 1][1]; });
+    msgsEl.innerHTML = "";
+    threads[cur].msgs.forEach(function (m) { var d = document.createElement("div"); d.className = "msg " + m[0]; d.textContent = m[1]; msgsEl.appendChild(d); });
+    msgsEl.scrollTop = 1e6;
+  }
+  thEl.addEventListener("click", function (e) { var b = e.target.closest(".thread"); if (b) { cur = +b.dataset.i; paintThreads(); } });
+  document.getElementById("reply").addEventListener("submit", function (e) {
+    e.preventDefault(); var inp = this.querySelector("input"); if (!inp.value.trim()) return;
+    threads[cur].msgs.push(["me", inp.value.trim()]); inp.value = ""; paintThreads();
+  });
+  paintThreads();
+})();
+</script>
+</body>
+</html>

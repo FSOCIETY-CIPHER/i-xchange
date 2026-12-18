@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>!Xchange · App prototype</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/logo/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo/icon-180.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; background: #e9eeff; }
+  /* Phone frame on desktop, full screen on a real phone */
+  .device { position: relative; width: min(390px, (100vh - 32px) * .476); height: min(820px, 100vh - 32px); border-radius: 52px; padding: 12px; background: #000; box-shadow: 0 0 0 2px #23262f, 0 60px 120px -50px rgba(36,70,255,.45); }
+  .app { position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: var(--bg); isolation: isolate; }
+  @media (max-width: 480px) { body { display: block; } .device { width: 100%; height: 100dvh; border-radius: 0; padding: 0; box-shadow: none; } .app { border-radius: 0; } }
+  body.shot { background: #e9eeff; } body.shot .side-note { display: none; } body.shot { display: block; } body.shot .device { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 390px; height: 844px; padding: 0; border-radius: 0; box-shadow: none; } body.shot .app { border-radius: 0; }
+  body.shot [data-scramble] { white-space: nowrap; }
+  .side-note { position: fixed; left: 28px; top: 28px; max-width: 300px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .side-note a { color: var(--primary); }
+  @media (max-width: 1100px) { .side-note { display: none; } }
+
+  /* ---------- screens + router transitions ---------- */
+  .screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 58px 20px 120px; background: var(--bg); visibility: hidden; scrollbar-width: none; }
+  .screen.active { visibility: visible; z-index: 2; }
+  .screen.entering { visibility: visible; z-index: 3; }
+  /* grow-into-next-screen: a clip-path circle expands from the tapped element */
+  .screen.grow { animation: grow .55s var(--ease) both; }
+  @keyframes grow { from { clip-path: circle(var(--r0, 24px) at var(--gx, 50%) var(--gy, 50%)); } to { clip-path: circle(150% at var(--gx, 50%) var(--gy, 50%)); } }
+  .screen.slide-back { animation: slideBack .38s var(--ease) both; }
+  @keyframes slideBack { from { transform: translateX(-30%); opacity: .4; } to { transform: none; opacity: 1; } }
+  .screen.grow > * { animation: fadeUp .5s .12s var(--ease) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .status { position: absolute; top: 0; inset-inline: 0; height: 50px; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 14px; font-weight: 700; pointer-events: none; }
+  .island { position: absolute; top: 10px; left: 50%; width: 110px; height: 32px; translate: -50% 0; border-radius: 20px; background: #000; z-index: 21; }
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .topbar h1 { font-size: 22px; letter-spacing: -.02em; }
+  .back { width: 40px; height: 40px; border-radius: 14px; background: var(--raised); display: grid; place-items: center; font-size: 18px; flex: none; }
+  .h-big { font-size: 34px; line-height: 1.05; letter-spacing: -.035em; margin: 0 0 10px; }
+
+  /* ---------- home ---------- */
+  .hello { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .avatar { width: 42px; height: 42px; border-radius: 14px; background: var(--raised); display: grid; place-items: center; font-weight: 800; }
+  .bal { border-radius: 28px; padding: 20px; background: linear-gradient(145deg, var(--primary) 0%, var(--primary-2) 100%); color: var(--on-primary); position: relative; overflow: hidden; }
+  .bal small { font-weight: 700; opacity: .7; }
+  .bal .amt { font-size: 36px; font-weight: 850; letter-spacing: -.035em; margin: 6px 0; }
+  .bal .row { display: flex; justify-content: space-between; align-items: center; }
+  .bal .idchip { font: 700 13px var(--mono); background: rgba(255,255,255,.16); padding: 6px 10px; border-radius: 999px; }
+  .bal .usd { font-weight: 700; opacity: .7; font-size: 14px; }
+  .eye { position: absolute; right: 16px; top: 16px; width: 34px; height: 34px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; }
+  .autopilot { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); width: 100%; text-align: left; }
+  .autopilot b { display: block; font-size: 14px; } .autopilot small { color: var(--muted); font-size: 12px; }
+  .toggle { margin-left: auto; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; transition: background .25s; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(11,22,64,.3); transition: transform .3s var(--ease-spring); }
+  .autopilot[aria-checked="true"] .toggle { background: var(--accent); }
+  .autopilot[aria-checked="true"] .toggle::after { transform: translateX(18px); }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0 24px; }
+  .qa { display: grid; justify-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .qa i { width: 60px; height: 60px; border-radius: 20px; background: var(--raised); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--text); transition: transform .25s var(--ease), background .2s; }
+  .qa:active i { transform: scale(.9); background: var(--primary); color: var(--on-primary); }
+  .sec-h { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+  .sec-h b { font-size: 16px; } .sec-h a { font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 700; }
+  .rates-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px 22px; padding: 0 20px; scrollbar-width: none; }
+  .rate-card { flex: none; width: 128px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+  .rate-card b { display: block; font-size: 13px; color: var(--muted); }
+  .rate-card strong { display: block; font-size: 19px; margin-top: 6px; letter-spacing: -.02em; }
+  .list .item { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+  .item .ic { width: 42px; height: 42px; border-radius: 14px; background: var(--raised); display: grid; place-items: center; flex: none; font-weight: 800; }
+  .item b { display: block; font-size: 15px; }
+  .item span.sub { font-size: 13px; color: var(--muted); }
+  .item .r { margin-left: auto; text-align: right; font-weight: 800; }
+  .plus { color: var(--mint); }
+
+  /* ---------- tab bar + FAB (+ opens icons) ---------- */
+  .tabbar { position: absolute; inset: auto 0 0; z-index: 30; height: 92px; padding: 0 22px 22px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to top, var(--bg) 65%, rgba(255,255,255,0)); }
+  .tab { display: grid; justify-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); width: 54px; }
+  .tab i { font-style: normal; font-size: 20px; }
+  .tab.on { color: var(--text); }
+  .fab { width: 62px; height: 62px; border-radius: 22px; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-size: 32px; font-weight: 400; box-shadow: 0 12px 30px -8px rgba(36,70,255,.5); transition: transform .4s var(--ease-spring), border-radius .3s; position: relative; z-index: 32; margin-top: -24px; }
+  .fab.open { transform: rotate(135deg); border-radius: 50%; }
+  .scrim { position: absolute; inset: 0; z-index: 29; background: rgba(11,22,64,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .fab-menu { position: absolute; left: 50%; bottom: 62px; z-index: 31; width: 0; height: 0; }
+  .fab-item { color: #fff; position: absolute; left: -30px; top: -30px; width: 60px; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 700; opacity: 0; transform: translate(0, 0) scale(.3); pointer-events: none;
+              transition: transform .45s var(--ease-spring), opacity .25s; transition-delay: calc(var(--i) * 30ms); }
+  .fab-item i { width: 54px; height: 54px; border-radius: 18px; background: #fff; color: var(--navy); box-shadow: 0 10px 24px -10px rgba(11,22,64,.5); display: grid; place-items: center; font-style: normal; font-size: 22px; }
+  .fab-menu.open .fab-item { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); pointer-events: auto; }
+
+  /* ---------- forms / flows ---------- */
+  .seg { display: flex; padding: 4px; background: var(--raised); border-radius: 14px; margin-bottom: 18px; }
+  .seg button { flex: 1; height: 40px; border-radius: 11px; font-weight: 700; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: var(--text); color: var(--bg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { height: 40px; padding: 0 14px; border-radius: 12px; background: var(--raised); font-weight: 700; font-size: 14px; color: var(--muted); border: 1px solid transparent; }
+  .chip.on { border-color: var(--primary); color: var(--text); }
+  .amount-in { text-align: center; padding: 26px 0 10px; }
+  .amount-in input { all: unset; width: 100%; font-size: 52px; font-weight: 850; letter-spacing: -.04em; text-align: center; }
+  .amount-in small { color: var(--muted); font-weight: 600; }
+  .quote { border-radius: 20px; padding: 16px; background: var(--surface); border: 1px solid var(--line); margin: 16px 0 20px; display: grid; gap: 10px; font-size: 14px; }
+  .quote div { display: flex; justify-content: space-between; }
+  .quote .big { font-size: 24px; font-weight: 850; color: var(--primary); letter-spacing: -.02em; }
+  .timer { height: 4px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+  .timer i { display: block; height: 100%; background: var(--primary); transform-origin: left; }
+  .addr { border-radius: 22px; padding: 18px; background: var(--surface); border: 1px dashed var(--line); text-align: center; }
+  .qr { width: 170px; height: 170px; margin: 6px auto 16px; border-radius: 18px; background: #fff; border: 1px solid var(--line); padding: 12px; }
+  .addr code { display: block; font: 700 13px var(--mono); word-break: break-all; line-height: 1.5; color: var(--text); }
+  .stages { margin: 22px 0; display: grid; gap: 0; }
+  .stage { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: start; padding-bottom: 18px; position: relative; }
+  .stage::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+  .stage:last-child::before { display: none; }
+  .stage .bullet { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 13px; font-weight: 800; z-index: 1; }
+  .stage.done .bullet { background: var(--mint); color: #fff; }
+  .stage.now .bullet { background: var(--primary); color: var(--on-primary); animation: pulse 1.2s infinite; }
+  .stage b { display: block; font-size: 15px; } .stage small { color: var(--muted); }
+  .stage .t { font: 700 12px var(--mono); color: var(--muted); }
+  .warn-box { border-radius: 16px; padding: 14px; background: rgba(224,138,0,.1); color: var(--amber); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+  .bank-pick { display: grid; gap: 10px; margin-bottom: 16px; }
+  .bank { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); text-align: left; width: 100%; }
+  .bank.on { border-color: var(--primary); }
+  .pin { display: flex; justify-content: center; gap: 14px; margin: 26px 0; }
+  .pin span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); transition: background .15s, border-color .15s, transform .2s var(--ease-spring); }
+  .pin span.f { background: var(--primary); border-color: var(--primary); transform: scale(1.15); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pad button { height: 58px; border-radius: 18px; background: var(--surface); font-size: 22px; font-weight: 700; }
+  .pad button:active { background: var(--raised); }
+  .success { text-align: center; padding-top: 70px; }
+  .success .badge { width: 110px; height: 110px; margin: 0 auto 26px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; color: #fff; animation: pop .6s var(--ease-spring) both; }
+  .success .badge path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .3s var(--ease) forwards; }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } }
+  .grid-bills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .bill { padding: 18px; border-radius: 20px; background: var(--surface); border: 1.5px solid var(--line); text-align: left; }
+  .bill.on { border-color: var(--primary); }
+  .bill i { font-style: normal; font-size: 24px; } .bill b { display: block; margin-top: 12px; }
+  .ref-hero { border-radius: 26px; padding: 22px; background: linear-gradient(145deg, var(--primary), var(--primary-2)); color: var(--on-primary); margin-bottom: 18px; }
+  .ref-hero .big { color: #fff; font-size: 44px; font-weight: 900; letter-spacing: -.04em; }
+  .progress { height: 8px; background: var(--raised); border-radius: 8px; overflow: hidden; margin-top: 8px; }
+  .progress i { display: block; height: 100%; background: var(--primary); border-radius: 8px; }
+  /* chat */
+  .chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: 70px; }
+  .msg { max-width: 78%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; }
+  .msg.them { background: var(--raised); border-bottom-left-radius: 6px; }
+  .msg.me { align-self: flex-end; background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 6px; }
+  .msg small { display: block; font-size: 11px; opacity: .6; margin-top: 4px; }
+  .msg.card { background: var(--surface); border: 1px solid var(--line); }
+  .composer { position: absolute; inset: auto 12px 14px; z-index: 5; display: flex; gap: 8px; }
+  .composer input { flex: 1; height: 50px; border-radius: 18px; background: var(--raised); border: 1px solid var(--line); color: var(--text); padding: 0 16px; font: inherit; }
+  .composer button { width: 50px; height: 50px; border-radius: 18px; background: var(--primary); color: var(--on-primary); font-size: 20px; font-weight: 800; }
+  .kyc-step { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 10px; }
+  .kyc-step .n { width: 34px; height: 34px; border-radius: 12px; background: var(--raised); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .kyc-step.done .n { background: var(--mint); color: #fff; }
+  .kyc-step.now { border-color: var(--primary); }
+  .toast { position: absolute; left: 16px; right: 16px; top: 54px; z-index: 40; padding: 14px 16px; border-radius: 16px; background: var(--text); color: var(--bg); font-weight: 700; font-size: 14px; transform: translateY(calc(-100% - 80px)); transition: transform .4s var(--ease-spring); }
+  .toast.show { transform: none; }
+</style>
+</head>
+<body>
+<div class="preloader" role="status" aria-label="Loading"><div><span data-logo="mark"></span><div class="preloader-bar"><i></i></div></div></div>
+
+<aside class="side-note">
+  <a href="index.html" class="logo" data-logo style="margin-bottom:16px"></a>
+  <p><b style="color:var(--text)">Clickable prototype.</b> Tap the <b style="color:var(--primary)">+</b> to open the action menu. Tiles grow into the next screen. Every confirm button goes tap → spinner → check.</p>
+  <p>Demo PIN: any 4 digits. Data is fake.</p>
+  <p><a href="admin.html">Open admin console →</a></p>
+</aside>
+
+<div class="device">
+<div class="app" id="app">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>●●● 5G ▮</span></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== WELCOME ===== -->
+  <section class="screen active" data-screen="welcome" style="display:flex;flex-direction:column;padding-bottom:40px">
+    <div style="margin-top:40px"><span data-logo="mark" style="width:64px"></span></div>
+    <h1 class="h-big" style="font-size:46px;margin-top:auto"><span data-scramble>Sell crypto.</span><br><span style="color:var(--primary)" data-scramble data-delay="200">Get naira.</span></h1>
+    <p class="muted" style="line-height:1.55;font-size:16px;margin:0 0 30px">Verified accounts, tiered rates, payouts you can track. Everything you did on WhatsApp, now with receipts.</p>
+    <button class="btn btn-primary btn-block" data-go="signup">Create account</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" data-go="home">I have an account</button>
+  </section>
+
+  <!-- ===== SIGN UP + KYC ===== -->
+  <section class="screen" data-screen="signup">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Create account</h1></div>
+    <div style="display:grid;gap:14px">
+      <div class="field"><label>Full legal name (as on your ID)</label><input class="input" value="Tolulope Adeyemi"></div>
+      <div class="field"><label>Phone number</label><input class="input" value="+234 803 000 0000" inputmode="tel"></div>
+      <div class="field"><label>Email</label><input class="input" value="tolu@example.com" inputmode="email"></div>
+      <div class="field"><label>Choose your @ID</label><input class="input mono" value="@tolu.ix"></div>
+      <div class="field"><label>Referral @ID (optional)</label><input class="input mono" placeholder="@friend.ix"></div>
+    </div>
+    <p class="muted" style="font-size:13px;line-height:1.5;margin:16px 0">By continuing you agree to the Terms and the AML policy. We'll text you a 6-digit code.</p>
+    <button class="btn btn-primary btn-block" data-go="kyc">Continue</button>
+  </section>
+
+  <section class="screen" data-screen="kyc">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Verify identity</h1></div>
+    <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Required by law and to keep stolen funds off the platform. About 3 minutes.</p>
+    <div class="kyc-step done"><span class="n">✓</span><div><b>Phone and email</b><br><small class="muted">Verified by code</small></div></div>
+    <div class="kyc-step now"><span class="n">2</span><div><b>BVN or NIN</b><br><small class="muted">Name and date of birth must match</small></div></div>
+    <div class="kyc-step"><span class="n">3</span><div><b>Selfie liveness check</b><br><small class="muted">Matched to your ID photo</small></div></div>
+    <div class="kyc-step"><span class="n">4</span><div><b>Home address</b><br><small class="muted">Unlocks Tier 2 limits</small></div></div>
+    <div class="kyc-step"><span class="n">5</span><div><b>ID document + proof of address</b><br><small class="muted">Tier 3: trades over $10k</small></div></div>
+    <div class="field" style="margin:14px 0"><label>BVN (11 digits)</label><input class="input mono" value="222 ••• ••• 01" inputmode="numeric"></div>
+    <button class="btn btn-primary btn-block" data-confirm data-confirm-manual id="kycBtn">Verify BVN</button>
+  </section>
+
+  <!-- ===== HOME ===== -->
+  <section class="screen" data-screen="home">
+    <div class="hello">
+      <div style="display:flex;gap:12px;align-items:center"><span class="avatar">TA</span><div><small class="muted">Good evening</small><div style="font-weight:800">Tolu</div></div></div>
+      <button class="back" data-go="chat" aria-label="Support chat">💬</button>
+    </div>
+    <div class="bal">
+      <button class="eye" id="eye" aria-label="Hide balance">👁</button>
+      <small>Naira balance</small>
+      <div class="amt tnum" id="balAmt">₦2,418,350</div>
+      <div class="row"><span class="idchip">@tolu.ix ⧉</span><span class="usd tnum">≈ $1,805</span></div>
+    </div>
+    <button class="autopilot" id="autopilot" role="switch" aria-checked="false"><span style="font-size:20px">⚡</span><div><b>Autopilot to GTBank ••4021</b><small>Send every sale straight to my bank</small></div><span class="toggle"></span></button>
+    <div class="quick">
+      <button class="qa" data-go="sell"><i>↓</i>Sell</button>
+      <button class="qa" data-go="withdraw"><i>🏦</i>Withdraw</button>
+      <button class="qa" data-go="send"><i>↗</i>Send</button>
+      <button class="qa" data-go="bills"><i>⚡</i>Bills</button>
+    </div>
+    <div class="sec-h"><b>Today's rates</b><a href="#" data-go="sell">Sell now</a></div>
+    <div class="rates-strip" id="ratesStrip"></div>
+    <div class="sec-h"><b>Activity</b><a href="#" data-go="tx">See all</a></div>
+    <div class="list">
+      <button class="item" data-go="tx"><span class="ic">₮</span><div><b>Sold 500 USDT</b><span class="sub">Paid in 2m 41s</span></div><span class="r plus tnum">+₦665,000</span></button>
+      <button class="item" data-go="tx"><span class="ic">🏦</span><div><b>GTBank ••4021</b><span class="sub">Withdrawal · done</span></div><span class="r tnum">−₦400,000</span></button>
+      <button class="item" data-go="tx"><span class="ic">@</span><div><b>@kemi.ix</b><span class="sub">Sent · instant</span></div><span class="r tnum">−₦25,000</span></button>
+      <button class="item" data-go="refer"><span class="ic">🎁</span><div><b>Referral bonus</b><span class="sub">@dayo.ix reached $100</span></div><span class="r plus tnum">+$0.50</span></button>
+    </div>
+  </section>
+
+  <!-- ===== SELL ===== -->
+  <section class="screen" data-screen="sell">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Sell crypto</h1></div>
+    <div class="chips" id="sellAssets"></div>
+    <div class="chips" id="sellNets"></div>
+    <div class="amount-in"><small>Amount in USD</small><input id="sellAmt" value="500" inputmode="decimal" aria-label="Amount in USD"></div>
+    <div class="quote">
+      <div><span class="muted">You get</span><span class="big tnum" id="sellNgn">₦0</span></div>
+      <div><span class="muted">Rate</span><b class="tnum" id="sellRate">—</b></div>
+      <div><span class="muted">Your tier</span><b id="sellTier">—</b></div>
+      <div class="timer"><i id="sellTimer"></i></div>
+      <small class="muted" id="sellTimerTxt">Rate refreshes in 60s</small>
+    </div>
+    <button class="btn btn-primary btn-block" data-confirm data-confirm-manual id="sellBtn">Lock rate and get address</button>
+  </section>
+
+  <section class="screen" data-screen="deposit">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Send <span id="depAsset">USDT</span></h1></div>
+    <div class="addr">
+      <span class="pill warn" id="depNet">TRON (TRC-20) only</span>
+      <svg class="qr" viewBox="0 0 29 29" id="qr" aria-label="QR code"></svg>
+      <code>TQ7n4xS2bJk9P3vVxR8mZcA1yWfE6hL5tD</code>
+      <button class="btn btn-ghost btn-sm" style="margin-top:14px" data-confirm="500">Copy address</button>
+    </div>
+    <div class="warn-box">Send only on the network shown. Your rate of <b id="depRate"></b> is held for 30 minutes from now.</div>
+    <div class="stages" id="depStages"></div>
+    <button class="btn btn-ghost btn-block" data-go="chat">Need help? Chat with us</button>
+  </section>
+
+  <!-- ===== WITHDRAW ===== -->
+  <section class="screen" data-screen="withdraw">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Withdraw to bank</h1></div>
+    <div class="bank-pick">
+      <button class="bank on"><span class="ic" style="width:42px;height:42px;border-radius:14px;background:#e9692c;display:grid;place-items:center;font-weight:800">GT</span><div><b>GTBank ••4021</b><br><small class="muted">Tolulope Adeyemi</small></div></button>
+      <button class="bank"><span class="ic" style="width:42px;height:42px;border-radius:14px;background:#7b2cbf;display:grid;place-items:center;font-weight:800">OP</span><div><b>OPay ••7713</b><br><small class="muted">Tolulope Adeyemi</small></div></button>
+      <button class="bank" style="justify-content:center;border-style:dashed"><b class="muted">+ Add account (name must match your ID)</b></button>
+    </div>
+    <div class="amount-in"><small>Amount</small><input value="₦250,000" inputmode="numeric" aria-label="Amount"></div>
+    <p class="muted center" style="text-align:center;font-size:13px">Fee ₦50 · Daily limit left ₦4,750,000</p>
+    <button class="btn btn-primary btn-block" data-go="pin" data-next="Withdrawal sent">Continue</button>
+  </section>
+
+  <!-- ===== SEND ===== -->
+  <section class="screen" data-screen="send">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Send</h1></div>
+    <div class="seg" id="sendSeg"><button class="on" data-mode="id">To @ID</button><button data-mode="chain">To wallet</button></div>
+    <div id="sendId">
+      <div class="field"><label>Recipient @ID</label><input class="input mono" value="@kemi.ix"></div>
+      <div class="item" style="border:0"><span class="ic">KO</span><div><b>Kemi Okafor</b><span class="sub">Verified · Tier 2</span></div><span class="r pill ok">Found</span></div>
+      <div class="amount-in"><small>Amount (free, instant)</small><input value="₦25,000" aria-label="Amount"></div>
+    </div>
+    <div id="sendChain" hidden>
+      <div class="chips"><button class="chip on">USDT</button><button class="chip">USDC</button><button class="chip">BTC</button></div>
+      <div class="field"><label>Network</label><input class="input" value="TRON (TRC-20)"></div>
+      <div class="field" style="margin-top:12px"><label>Wallet address</label><input class="input mono" value="TXk2…9fQa"></div>
+      <div class="warn-box">Check the network. Crypto sent to the wrong network can't be recovered. Network fee: 1 USDT.</div>
+      <div class="amount-in"><small>Amount (USDT)</small><input value="100" aria-label="Amount"></div>
+    </div>
+    <button class="btn btn-primary btn-block" data-go="pin" data-next="Sent">Continue</button>
+  </section>
+
+  <!-- ===== BILLS ===== -->
+  <section class="screen" data-screen="bills">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Pay bills</h1></div>
+    <div class="grid-bills" id="billGrid">
+      <button class="bill on"><i>📱</i><b>Airtime</b></button><button class="bill"><i>📶</i><b>Data</b></button>
+      <button class="bill"><i>💡</i><b>Electricity</b></button><button class="bill"><i>📺</i><b>Cable TV</b></button>
+    </div>
+    <div class="chips"><button class="chip on">MTN</button><button class="chip">Airtel</button><button class="chip">Glo</button><button class="chip">9mobile</button></div>
+    <div class="field"><label>Phone number</label><input class="input" value="0803 000 0000"></div>
+    <div class="chips" style="margin-top:14px"><button class="chip">₦500</button><button class="chip on">₦1,000</button><button class="chip">₦2,000</button><button class="chip">₦5,000</button></div>
+    <button class="btn btn-primary btn-block" data-go="pin" data-next="Airtime sent">Pay ₦1,000</button>
+  </section>
+
+  <!-- ===== PIN ===== -->
+  <section class="screen" data-screen="pin">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Enter PIN</h1></div>
+    <p class="muted" style="text-align:center">Confirm with your 4-digit PIN</p>
+    <div class="pin" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:16px" data-confirm data-confirm-manual id="pinBtn" disabled>Confirm</button>
+  </section>
+
+  <section class="screen" data-screen="done">
+    <div class="success">
+      <div class="badge"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1 class="h-big" id="doneTitle">Done</h1>
+      <p class="muted">Reference IX-<span class="mono" id="doneRef"></span></p>
+      <button class="btn btn-primary btn-block" style="margin-top:40px" data-home>Back home</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:10px">Share receipt</button>
+    </div>
+  </section>
+
+  <!-- ===== TX DETAIL ===== -->
+  <section class="screen" data-screen="tx">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Trade details</h1></div>
+    <div class="quote">
+      <div><span class="muted">Sold</span><b>500 USDT · TRC-20</b></div>
+      <div><span class="muted">Rate (tier $101–$1k)</span><b class="tnum">₦1,330</b></div>
+      <div><span class="muted">Credited</span><span class="big tnum">₦665,000</span></div>
+      <div><span class="muted">Total time</span><b class="mono">2m 41s</b></div>
+    </div>
+    <div class="stages">
+      <div class="stage done"><span class="bullet">✓</span><div><b>Deposit seen</b><small>Tx hash 8f3a…c19e</small></div><span class="t">0:00</span></div>
+      <div class="stage done"><span class="bullet">✓</span><div><b>Confirmed on chain</b><small>20/20 confirmations</small></div><span class="t">1:02</span></div>
+      <div class="stage done"><span class="bullet">✓</span><div><b>Risk check passed</b><small>Wallet screening</small></div><span class="t">1:05</span></div>
+      <div class="stage done"><span class="bullet">✓</span><div><b>Wallet credited</b><small>₦665,000</small></div><span class="t">1:06</span></div>
+      <div class="stage done"><span class="bullet">✓</span><div><b>Paid to GTBank ••4021</b><small>Session ID 0000…7731</small></div><span class="t">2:41</span></div>
+    </div>
+    <button class="btn btn-ghost btn-block" data-go="chat">Report a problem with this trade</button>
+  </section>
+
+  <!-- ===== REFER ===== -->
+  <section class="screen" data-screen="refer">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><h1>Refer and earn</h1></div>
+    <div class="ref-hero">
+      <small style="font-weight:800;opacity:.7">You've earned</small>
+      <div class="big tnum">$3.50</div>
+      <p style="margin:6px 0 14px;line-height:1.5">$0.50 for every verified friend whose trades reach $100.</p>
+      <button class="btn btn-dark btn-block" data-confirm="600">Copy invite link</button>
+    </div>
+    <div class="sec-h"><b>Your friends</b><span class="muted" style="font-size:13px">7 paid · 3 in progress</span></div>
+    <div class="list" id="refList"></div>
+  </section>
+
+  <!-- ===== CHAT ===== -->
+  <section class="screen" data-screen="chat" style="padding-bottom:90px">
+    <div class="topbar"><button class="back" data-back aria-label="Back">←</button><div><h1>Support</h1><small class="muted"><span class="dot live" style="display:inline-block;color:var(--mint)"></span> Desk online · replies in ~2 min</small></div></div>
+    <div class="chat" id="chat">
+      <div class="msg them">Hi Tolu 👋 How can we help?<small>Ada · !Xchange desk</small></div>
+      <div class="msg card"><b>Trade IX-77310</b><br><small style="opacity:.8">500 USDT · ₦665,000 · Paid</small></div>
+      <div class="msg me">Hi, I sent 2,000 USDT 10 mins ago, still pending<small>9:38</small></div>
+      <div class="msg them">Checking now. It has 14/20 confirmations on TRON, should land in about 1 minute.<small>Ada · 9:39</small></div>
+    </div>
+    <form class="composer" id="composer"><input placeholder="Type a message…" aria-label="Message"><button aria-label="Send">↑</button></form>
+  </section>
+
+  <!-- ===== tab bar + FAB ===== -->
+  <div class="scrim" id="scrim"></div>
+  <div class="fab-menu" id="fabMenu"></div>
+  <nav class="tabbar" id="tabbar" hidden>
+    <button class="tab on" data-home><i>⌂</i>Home</button>
+    <button class="tab" data-go="sell"><i>₮</i>Rates</button>
+    <button class="fab" id="fab" aria-label="Open actions" aria-expanded="false">+</button>
+    <button class="tab" data-go="refer"><i>🎁</i>Earn</button>
+    <button class="tab" data-go="chat"><i>💬</i>Help</button>
+  </nav>
+</div>
+</div>
+
+<script src="assets/brand.js"></script>
+<script>
+(function () {
+  var app = document.getElementById("app");
+  var screens = {}; app.querySelectorAll(".screen").forEach(function (s) { screens[s.dataset.screen] = s; });
+  var stack = ["welcome"], busy = false, tabbar = document.getElementById("tabbar");
+  var TABBED = { home: 1 };
+  var nextLabel = "Done";
+
+  /* ---------- router with grow-into-next-screen ---------- */
+  function show(fromName, name, origin, back) {
+    var from = screens[fromName], to = screens[name];
+    if (!to || from === to) return false;
+    busy = true; closeFab();
+    if (origin && !BX.reduce) {
+      var a = app.getBoundingClientRect(), r = origin.getBoundingClientRect();
+      to.style.setProperty("--gx", (r.left + r.width / 2 - a.left) + "px");
+      to.style.setProperty("--gy", (r.top + r.height / 2 - a.top) + "px");
+      to.style.setProperty("--r0", Math.max(r.width, r.height) / 2 + "px");
+    } else { to.style.setProperty("--gx", "50%"); to.style.setProperty("--gy", "50%"); to.style.setProperty("--r0", "0px"); }
+    to.scrollTop = 0;
+    to.classList.add("entering", back ? "slide-back" : "grow");
+    tabbar.hidden = !TABBED[name];
+    var finished = false;
+    var done = function () {
+      if (finished) return; finished = true;
+      to.classList.remove("entering", "grow", "slide-back"); to.classList.add("active");
+      from.classList.remove("active"); busy = false;
+      if (to._enter) to._enter();
+    };
+    if (BX.reduce) done(); else {
+      to.addEventListener("animationend", function h(e) { if (e.target !== to) return; to.removeEventListener("animationend", h); done(); });
+      setTimeout(done, 800); // fallback: never leave the router stuck if animations are paused (background tab)
+    }
+    return true;
+  }
+  function top() { return stack[stack.length - 1]; }
+  function go(name, origin) { if (busy) return; if (show(top(), name, origin, false)) stack.push(name); }
+  function back() { if (busy || stack.length < 2) return; var cur = stack.pop(); show(cur, top(), null, true); }
+  function home(origin) { if (busy) return; var cur = top(); stack = ["home"]; show(cur, "home", origin, cur === "welcome" || cur === "kyc" ? false : true); }
+
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-go],[data-back],[data-home]");
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute("data-back")) return back();
+    if (t.hasAttribute("data-home")) return home(t);
+    if (t.dataset.next) nextLabel = t.dataset.next;
+    go(t.dataset.go, t);
+  });
+
+  function toast(msg) { var el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, 2200); }
+
+  /* ---------- + button opens icons in an arc ---------- */
+  var fab = document.getElementById("fab"), menu = document.getElementById("fabMenu"), scrim = document.getElementById("scrim");
+  var actions = [["↓", "Sell", "sell"], ["🏦", "Withdraw", "withdraw"], ["↗", "Send", "send"], ["@", "Pay ID", "send"], ["⚡", "Bills", "bills"], ["🎁", "Refer", "refer"]];
+  var R = 150, n = actions.length;
+  menu.innerHTML = actions.map(function (a, i) {
+    var ang = Math.PI + (Math.PI * (i + .5) / n); // spread across the upper half-circle
+    var x = Math.cos(ang) * R * .8, y = Math.sin(ang) * R - 30; // elliptical arc fits narrow phones
+    return '<button class="fab-item" style="--i:' + i + ";--x:" + x.toFixed(0) + "px;--y:" + y.toFixed(0) + 'px" data-go="' + a[2] + '"><i>' + a[0] + "</i>" + a[1] + "</button>";
+  }).join("");
+  function closeFab() { fab.classList.remove("open"); menu.classList.remove("open"); scrim.classList.remove("open"); fab.setAttribute("aria-expanded", "false"); }
+  fab.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = !fab.classList.contains("open");
+    fab.classList.toggle("open", open); menu.classList.toggle("open", open); scrim.classList.toggle("open", open);
+    fab.setAttribute("aria-expanded", open);
+  });
+  scrim.addEventListener("click", closeFab);
+
+  /* ---------- KYC ---------- */
+  var kycBtn = document.getElementById("kycBtn");
+  kycBtn.addEventListener("click", function () {
+    BX.confirm(kycBtn, 1300).then(function () { BX.resetButton(kycBtn); toast("BVN verified · Tier 1 unlocked"); home(kycBtn); });
+  });
+
+  /* ---------- home ---------- */
+  document.getElementById("ratesStrip").innerHTML = Object.keys(BX.rates).slice(0, 5).map(function (a) {
+    return '<div class="rate-card"><b>' + a + '</b><strong class="tnum">' + BX.ngn.format(BX.rates[a].t1) + '</strong><small class="muted">up to ' + BX.ngn.format(BX.rates[a].t4) + "</small></div>";
+  }).join("");
+  var ap = document.getElementById("autopilot");
+  ap.addEventListener("click", function () { var on = ap.getAttribute("aria-checked") !== "true"; ap.setAttribute("aria-checked", on); toast(on ? "Autopilot on: sales go straight to GTBank ••4021" : "Autopilot off: sales stay in your wallet"); });
+  var hidden = false;
+  document.getElementById("eye").addEventListener("click", function () { hidden = !hidden; document.getElementById("balAmt").textContent = hidden ? "₦ ••••••" : "₦2,418,350"; });
+
+  /* ---------- sell ---------- */
+  var NETS = { USDT: ["TRON (TRC-20)", "BSC (BEP-20)", "Ethereum", "Solana"], USDC: ["Ethereum", "Solana", "BSC (BEP-20)", "Base"], BTC: ["Bitcoin"], ETH: ["Ethereum"], SOL: ["Solana"], BNB: ["BSC (BEP-20)"], TRX: ["TRON"] };
+  var sAsset = "USDT", sNet = NETS.USDT[0], lastQuote = "";
+  function chips(el, list, cur, cb) {
+    el.innerHTML = list.map(function (x) { return '<button class="chip' + (x === cur ? " on" : "") + '">' + x + "</button>"; }).join("");
+    [].forEach.call(el.children, function (b) { b.onclick = function () { cb(b.textContent); }; });
+  }
+  function renderSell() {
+    chips(document.getElementById("sellAssets"), Object.keys(BX.rates), sAsset, function (a) { sAsset = a; sNet = NETS[a][0]; renderSell(); });
+    chips(document.getElementById("sellNets"), NETS[sAsset], sNet, function (n) { sNet = n; renderSell(); });
+    var v = parseFloat(document.getElementById("sellAmt").value) || 0, q = BX.quote(sAsset, Math.max(1, v));
+    lastQuote = BX.ngn.format(v ? q.ngn : 0);
+    document.getElementById("sellNgn").textContent = lastQuote;
+    document.getElementById("sellRate").textContent = BX.ngn.format(q.rate) + " / $1";
+    document.getElementById("sellTier").textContent = q.tier.label;
+  }
+  document.getElementById("sellAmt").addEventListener("input", renderSell);
+  var timerRaf;
+  screens.sell._enter = function () {
+    renderSell();
+    var bar = document.getElementById("sellTimer"), txt = document.getElementById("sellTimerTxt"), t0 = performance.now();
+    cancelAnimationFrame(timerRaf);
+    (function tick(t) {
+      var left = Math.max(0, 60 - (t - t0) / 1000);
+      bar.style.transform = "scaleX(" + (left / 60).toFixed(3) + ")";
+      var s = Math.ceil(left); if (txt._s !== s) { txt._s = s; txt.textContent = "Rate refreshes in " + s + "s"; }
+      if (left > 0 && stack[stack.length - 1] === "sell") timerRaf = requestAnimationFrame(tick);
+    })(t0);
+  };
+  var sellBtn = document.getElementById("sellBtn");
+  sellBtn.addEventListener("click", function () {
+    BX.confirm(sellBtn, 900).then(function () {
+      BX.resetButton(sellBtn);
+      document.getElementById("depAsset").textContent = sAsset;
+      document.getElementById("depNet").textContent = sNet + " only";
+      document.getElementById("depRate").textContent = document.getElementById("sellRate").textContent;
+      go("deposit", sellBtn);
+    });
+  });
+  // deposit stages animate as if the chain were confirming
+  screens.deposit._enter = function () {
+    var st = [["Waiting for your deposit", "Send to the address above"], ["Confirming on chain", "0/20 confirmations"], ["Risk check", "Wallet screening"], ["Wallet credited", "At your locked rate"], ["Paid to bank (optional auto-withdraw)", "GTBank ••4021"]];
+    var el = document.getElementById("depStages"), i = 0, start = Date.now();
+    function paint() {
+      el.innerHTML = st.map(function (s, k) {
+        var cls = k < i ? "done" : k === i ? "now" : "";
+        return '<div class="stage ' + cls + '"><span class="bullet">' + (k < i ? "✓" : k + 1) + "</span><div><b>" + s[0] + "</b><small>" + s[1] + '</small></div><span class="t">' + (k < i ? fmt(st[k].t) : "") + "</span></div>";
+      }).join("");
+    }
+    function fmt(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    paint();
+    clearInterval(screens.deposit._iv);
+    screens.deposit._iv = setInterval(function () {
+      if (top() !== "deposit") { clearInterval(screens.deposit._iv); return; }
+      if (i >= st.length) { clearInterval(screens.deposit._iv); toast(lastQuote + " credited to your wallet"); return; }
+      st[i].t = Date.now() - start; i++; paint();
+    }, 1700);
+  };
+  // fake QR (deterministic pattern, decorative)
+  (function () {
+    var q = "", seed = 7;
+    for (var y = 0; y < 29; y++) for (var x = 0; x < 29; x++) {
+      var finder = (x < 7 && y < 7) || (x > 21 && y < 7) || (x < 7 && y > 21);
+      var on = finder ? ((x % 22 === 0 || x % 22 === 6 || y % 22 === 0 || y % 22 === 6) || ((x % 22) > 1 && (x % 22) < 5 && (y % 22) > 1 && (y % 22) < 5)) : ((seed = (seed * 9301 + 49297) % 233280) / 233280 > .52);
+      if (on) q += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    document.getElementById("qr").innerHTML = '<g fill="#0b1640">' + q + "</g>";
+  })();
+
+  /* ---------- send toggle, bills, chips ---------- */
+  document.getElementById("sendSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); });
+    document.getElementById("sendId").hidden = b.dataset.mode !== "id";
+    document.getElementById("sendChain").hidden = b.dataset.mode !== "chain";
+  });
+  app.addEventListener("click", function (e) {
+    var c = e.target.closest(".chip:not(#sellAssets .chip):not(#sellNets .chip), .bill, .bank:not([style])");
+    if (!c) return;
+    [].forEach.call(c.parentElement.children, function (x) { x.classList.toggle("on", x === c); });
+  });
+
+  /* ---------- PIN → spinner → check → success ---------- */
+  var pin = "", dots = document.querySelectorAll("#pinDots span"), pinBtn = document.getElementById("pinBtn");
+  document.getElementById("pad").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(function (k) { return k === "" ? "<span></span>" : "<button>" + k + "</button>"; }).join("");
+  document.getElementById("pad").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    pin = b.textContent === "⌫" ? pin.slice(0, -1) : (pin + b.textContent).slice(0, 4);
+    dots.forEach(function (d, i) { d.classList.toggle("f", i < pin.length); });
+    pinBtn.disabled = pin.length < 4;
+  });
+  screens.pin._enter = function () { pin = ""; dots.forEach(function (d) { d.classList.remove("f"); }); pinBtn.disabled = true; };
+  pinBtn.addEventListener("click", function () {
+    BX.confirm(pinBtn, 1200).then(function () {
+      BX.resetButton(pinBtn);
+      document.getElementById("doneTitle").textContent = nextLabel;
+      document.getElementById("doneRef").textContent = Math.random().toString(36).slice(2, 8).toUpperCase();
+      go("done", pinBtn);
+    });
+  });
+
+  /* ---------- referrals ---------- */
+  var friends = [["@dayo.ix", 100], ["@ife.ix", 100], ["@seun.ix", 64], ["@bola.ix", 22], ["@chi.ix", 0]];
+  document.getElementById("refList").innerHTML = friends.map(function (f) {
+    var paid = f[1] >= 100;
+    return '<div class="item"><span class="ic">' + f[0][1].toUpperCase() + '</span><div style="flex:1"><b>' + f[0] + '</b><span class="sub">' + (paid ? "Reached $100 · you earned $0.50" : "$" + f[1] + " of $100 traded") + '</span><div class="progress"><i style="width:' + f[1] + '%"></i></div></div><span class="r ' + (paid ? "plus" : "muted") + '">' + (paid ? "+$0.50" : "—") + "</span></div>";
+  }).join("");
+
+  /* ---------- chat ---------- */
+  var chat = document.getElementById("chat");
+  document.getElementById("composer").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inp = this.querySelector("input"), v = inp.value.trim(); if (!v) return;
+    chat.insertAdjacentHTML("beforeend", '<div class="msg me"></div>'); chat.lastElementChild.textContent = v;
+    inp.value = ""; screens.chat.scrollTop = 1e6;
+    setTimeout(function () { chat.insertAdjacentHTML("beforeend", '<div class="msg them">Got it, give me a moment to check.<small>Ada · just now</small></div>'); screens.chat.scrollTop = 1e6; }, 1200);
+  });
+
+  // ?shot=<screen>[&fab=1]: renders one screen statically, used to export the design PDF
+  var qs = new URLSearchParams(location.search), shot = qs.get("shot");
+  if (shot && screens[shot]) {
+    document.body.classList.add("shot");
+    var pre = document.querySelector(".preloader"); if (pre) pre.remove();
+    app.querySelectorAll(".screen.active").forEach(function (x) { x.classList.remove("active"); });
+    screens[shot].classList.add("active"); stack = shot === "home" ? ["home"] : ["home", shot];
+    tabbar.hidden = !TABBED[shot];
+    if (shot === "sell" || shot === "pin") screens[shot]._enter && screens[shot]._enter();
+    if (shot === "deposit") { document.getElementById("depRate").textContent = "₦1,330 / $1"; screens.deposit._enter(); }
+    if (shot === "done") document.getElementById("doneTitle").textContent = qs.get("title") || "Withdrawal sent", document.getElementById("doneRef").textContent = "Q7K2MD";
+    if (qs.get("fab")) fab.click();
+    if (qs.get("send") === "chain") document.querySelector('#sendSeg [data-mode="chain"]').click();
+  }
+  if (location.hash === "#refer") { stack = ["home"]; screens.welcome.classList.remove("active"); screens.home.classList.add("active"); tabbar.hidden = false; setTimeout(function () { go("refer"); }, 500); }
+})();
+</script>
+</body>
+</html>
