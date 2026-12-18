@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>!Xchange · Design v1.0</title>
+<title>!Xchange · Design and flows v1.1</title>
 <style>
   @page { size: 1600px 1040px; margin: 0; }
   :root { --navy: #0b1640; --blue: #2446ff; --blue2: #5b7bff; --orange: #ff7a1a; --muted: #5b6683; --line: #dce2f3; --soft: #f5f7ff; --mint: #0fb57a; }
@@ -38,6 +38,32 @@
   .spec h4 { margin: 0 0 8px; font-size: 16px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; }
   .wide { width: 100%; border-radius: 16px; box-shadow: 0 30px 60px -30px rgba(11,22,64,.45); border: 1px solid var(--line); display: block; }
+
+  /* overview map (drawn by script from data) */
+  .map { position: absolute; left: 64px; top: 262px; width: 1472px; height: 540px; }
+  .map .node { position: absolute; width: 156px; padding: 9px 10px; height: 56px; white-space: nowrap; overflow: hidden; }
+  .map svg { position: absolute; inset: 0; overflow: visible; }
+  /* journeys */
+  .jh { font-size: 34px; }
+  .jwrap { display: grid; gap: 26px; margin-top: 18px; }
+  .journey { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+  .journey .jt { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .journey .jt b { font-size: 20px; letter-spacing: -.01em; }
+  .journey .jt .tag { font: 800 12px ui-monospace, Menlo, monospace; color: #fff; background: var(--blue); padding: 3px 8px; border-radius: 6px; }
+  .journey .jt .tag.adm { background: var(--orange); }
+  .journey .jt span.who { color: var(--muted); font-size: 14px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 14px 30px; }
+  .st { position: relative; width: 152px; min-height: 66px; padding: 9px 11px; border-radius: 12px; background: var(--soft); border: 1.5px solid #c9d2ee; font-size: 13px; line-height: 1.3; }
+  .st b { display: block; font-size: 13.5px; }
+  .st small { color: var(--muted); font-size: 11.5px; }
+  .st i { position: absolute; top: -9px; left: -9px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font: 800 11px/22px Inter, Arial; text-align: center; font-style: normal; }
+  .st.key { background: var(--blue); border-color: var(--blue); color: #fff; } .st.key small { color: #dfe5ff; }
+  .st.adm { background: #fff5ec; border-color: var(--orange); }
+  .st:not(:last-child)::after { content: "→"; position: absolute; right: -24px; top: 50%; translate: 0 -50%; color: #6b7390; font-size: 18px; font-weight: 700; }
+  .br { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 13px; line-height: 1.4; }
+  .br div { padding-left: 14px; position: relative; }
+  .br div::before { content: ""; position: absolute; left: 0; top: 6px; width: 7px; height: 7px; border-radius: 2px; background: var(--orange); }
+  .br b { color: var(--navy); }
 </style>
 </head>
 <body>
@@ -45,43 +71,41 @@
 <!-- ============ A · FLOW MAP ============ -->
 <section class="page">
   <div class="logo"><svg width="40" height="40" viewBox="0 0 64 64"><defs><linearGradient id="ixg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5aff"/><stop offset="1" stop-color="#1f3de6"/></linearGradient></defs><path d="M0 19C0 4.5 4.5 0 19 0h26c14.5 0 19 4.5 19 19v26c0 14.5-4.5 19-19 19H19C4.5 64 0 59.5 0 45Z" fill="url(#ixg)"/><path d="M15.2 13.5h6.6a1.6 1.6 0 0 1 1.6 1.7l-1.3 21.4a2.3 2.3 0 0 1-4.6 0l-1.9-21.4a1.6 1.6 0 0 1 1.6-1.7Z" fill="#ff7a1a"/><circle cx="19.1" cy="47.2" r="4.1" fill="#ff7a1a"/><g stroke="#fff" stroke-linecap="round"><path d="M30.5 16.5 49.5 47.5" stroke-width="7.4"/><path d="M49.5 16.5 30.5 47.5" stroke-width="6.2"/></g></svg><span><span style="color:#ff7a1a">!</span><span style="color:#2446ff">X</span>change</span></div>
-  <h1 style="margin-top:22px">!Xchange · App flow (V1.0)</h1>
-  <p class="intro">Phone-first app (iOS and Android) plus landing page and admin console. Sign up by phone and email code, then tiered KYC before any trade. Every screen has default, loading, empty, error, success and offline states. Nothing moves money without the PIN. Letters (A–H) map to the sections on the following pages.</p>
-  <div class="footer">18 Dec 2026 · prototype in /web<br>white + cobalt blue + signal orange</div>
-  <div class="flow">
-    <svg width="1480" height="560" style="position:absolute;left:0;top:0" fill="none" stroke="#6b7390" stroke-width="1.6">
-      <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7390"/></marker></defs>
-      <g marker-end="url(#m)" marker-start="url(#m)">
-        <path d="M176 279H226"/><path d="M402 279L450 149"/><path d="M402 279L450 279"/>
-        <path d="M626 149H674"/><path d="M626 279L674 279"/><path d="M850 149L898 270"/><path d="M850 279H898"/>
-        <path d="M1074 279L1122 59"/><path d="M1074 279L1122 159"/><path d="M1074 279L1122 259"/><path d="M1074 279L1122 359"/><path d="M1074 279L1122 459"/>
-        <path d="M986 308V390"/><path d="M1298 59H1316"/><path d="M1298 159H1316"/><path d="M1298 259H1316"/>
-      </g>
-    </svg>
-    <div class="node start" style="left:0;top:250px">Open app icon<small>A · splash</small></div>
-    <div class="node" style="left:226px;top:250px">Welcome<small>A</small></div>
-    <div class="node" style="left:450px;top:120px">Create account<small>B · @ID, referrer</small></div>
-    <div class="node" style="left:450px;top:250px">Log in<small>B · PIN / biometrics</small></div>
-    <div class="node" style="left:674px;top:120px">Verify identity<small>B · KYC tiers 1–3</small></div>
-    <div class="node" style="left:674px;top:250px">New-device check<small>B · 24h hold</small></div>
-    <div class="node" style="left:898px;top:250px">Home<small>C · Autopilot, + menu</small></div>
-    <div class="node" style="left:1122px;top:30px">Sell → address<small>D · quote lock</small></div>
-    <div class="node" style="left:1122px;top:130px">Withdraw<small>E · bank, PIN</small></div>
-    <div class="node" style="left:1122px;top:230px">Send<small>E · @ID / wallet</small></div>
-    <div class="node" style="left:1122px;top:330px">Pay bills<small>E</small></div>
-    <div class="node" style="left:1122px;top:430px">Refer and earn<small>C · $0.50 at $100</small></div>
-    <div class="node" style="left:1316px;top:30px;width:160px">Trade timeline<small>D · live stages</small></div>
-    <div class="node" style="left:1316px;top:130px;width:160px">PIN → success<small>E · spinner → check</small></div>
-    <div class="node" style="left:1316px;top:230px;width:160px">Receipt<small>E</small></div>
-    <div class="node" style="left:898px;top:390px">Support chat<small>F · linked to trade</small></div>
-    <div class="node admin" style="left:450px;top:420px">Admin rates desk<small>G · tiers, market ref</small></div>
-    <div class="node admin" style="left:674px;top:420px">Telegram alerts<small>G · slow, failed, AML</small></div>
-  </div>
+  <h1 style="margin-top:22px">!Xchange · App flow (V1.1)</h1>
+  <p class="intro">Phone-first app, landing page and admin console. Tiered KYC before any trade; nothing moves money without the PIN. Blue = entry points, white = customer screens, orange = admin. Letters map to the screen pages, J1–J10 to the journey pages.</p>
+  <div class="footer">V1.1 · 18 Dec 2026 · live at i-xchange.vercel.app<br>white + cobalt blue + signal orange</div>
+  <div class="map" id="map"></div>
   <div class="notes">
     <div class="note"><h4>Rules every screen follows</h4><ul><li>Money is shown in naira before it moves.</li><li>Network shown on every crypto address.</li><li>Staff never ask for PIN, OTP or password.</li><li>Nothing irreversible without the PIN.</li></ul></div>
-    <div class="note"><h4>Motion system</h4><ul><li>Screens grow out of the element you tap.</li><li>+ button opens an arc of actions.</li><li>Every confirm: tap → spinner → check.</li><li>Landing: scramble headline, magnetic buttons, sideways scroll, drag canvas.</li></ul></div>
-    <div class="note"><h4>Known gaps</h4><ul><li>Dark mode, Pidgin and Yoruba not designed yet.</li><li>Buy crypto, swap, gift cards and business are later phases.</li><li>Rates, limits, fees and legal copy are placeholders.</li></ul></div>
+    <div class="note"><h4>What changed in V1.1</h4><ul><li>Name and logo: !Xchange (plain text iXchange), handles @name.ix, refs IX-.</li><li>Autopilot settlement, landing page entry and QR handoff added.</li><li>Admin side mapped: login, rates desk, live trades, KYC queue, inbox, Telegram.</li><li>Ten step-by-step journeys (J1–J10) with error branches.</li></ul></div>
+    <div class="note"><h4>Known gaps</h4><ul><li>Dark mode, Pidgin and Yoruba not designed yet.</li><li>On-chain sends are v1.1 (custody first); buy, swap, gift cards and business later.</li><li>Rates, limits, fees and legal copy are placeholders.</li></ul></div>
   </div>
+</section>
+
+<section class="page jpage">
+  <div class="kicker">Journeys · J1–J2</div>
+  <h1 class="jh" data-pair="0"></h1>
+  <div class="jwrap" data-pair="0"></div>
+</section>
+<section class="page jpage">
+  <div class="kicker">Journeys · J3–J4</div>
+  <h1 class="jh" data-pair="1"></h1>
+  <div class="jwrap" data-pair="1"></div>
+</section>
+<section class="page jpage">
+  <div class="kicker">Journeys · J5–J6</div>
+  <h1 class="jh" data-pair="2"></h1>
+  <div class="jwrap" data-pair="2"></div>
+</section>
+<section class="page jpage">
+  <div class="kicker">Journeys · J7–J8</div>
+  <h1 class="jh" data-pair="3"></h1>
+  <div class="jwrap" data-pair="3"></div>
+</section>
+<section class="page jpage">
+  <div class="kicker">Journeys · J9–J10</div>
+  <h1 class="jh" data-pair="4"></h1>
+  <div class="jwrap" data-pair="4"></div>
 </section>
 
 <!-- ============ B · ONBOARDING ============ -->
@@ -191,5 +215,99 @@
   </div>
 </section>
 
+
+<script>
+/* ---------- overview map data: [id, col, row, title, sub, kind] ---------- */
+var N = [
+  ["landing",0,1,"Landing page","H · calculator · J10","start"],
+  ["icon",0,3.2,"Open app icon","A · splash","start"],
+  ["welcome",1,2.1,"Welcome","A"],
+  ["signup",2,1,"Create account","B · @ID · J1"],
+  ["login",2,3.2,"Log in","B · PIN / biometrics"],
+  ["kyc",3,1,"Verify identity","B · BVN/NIN, selfie"],
+  ["device",3,3.2,"New-device check","B · 24h hold"],
+  ["home",4,2.1,"Home","C · balance, @ID"],
+  ["chat",3,4.3,"Support chat","F · linked · J7"],
+  ["auto",4,4.3,"Autopilot","C · sales → bank"],
+  ["sell",5,0.3,"Sell → address","D · rate lock · J2"],
+  ["withdraw",5,1.2,"Withdraw","E · own bank · J3"],
+  ["send",5,2.1,"Send","E · @ID / wallet · J4"],
+  ["bills",5,3.0,"Pay bills","E · J5"],
+  ["refer",5,3.9,"Refer and earn","C3 · J6"],
+  ["track",6,0.3,"Trade timeline","D · live stages"],
+  ["pin",6,2.1,"PIN → success","E · spinner → check"],
+  ["paid",7,0.3,"Credited / paid","D · receipt"],
+  ["receipt",7,2.1,"Receipt + activity","C4"],
+  ["alogin",1,6.2,"Admin login","G · SSO + 2FA","adm"],
+  ["rates",2,6.2,"Rates desk · J8","feeds Sell quotes","adm"],
+  ["live",3,6.2,"Live trades · J9","watches timelines","adm"],
+  ["kycq",4,6.2,"KYC + AML queue","reviews Verify, holds","adm"],
+  ["inbox",5,6.2,"Support inbox","answers chat","adm"],
+  ["tg",6,6.2,"Telegram alerts","desk group","adm"]
+];
+var E = [["landing","welcome"],["icon","welcome"],["welcome","signup"],["welcome","login"],["signup","kyc"],["login","device"],["kyc","home"],["device","home"],
+  ["home","chat"],["home","auto"],["home","sell"],["home","withdraw"],["home","send"],["home","bills"],["home","refer"],
+  ["sell","track"],["track","paid"],["withdraw","pin"],["send","pin"],["bills","pin"],["pin","receipt"],
+  ["alogin","rates"],["rates","live"],["live","kycq"],["kycq","inbox"],["inbox","tg"]];
+(function () {
+  var map = document.getElementById("map"), CW = 188, RH = 76, W = 156, H = 56, pos = {};
+  N.forEach(function (n) {
+    var x = n[1] * CW, y = n[2] * RH; pos[n[0]] = { x: x, y: y };
+    var d = document.createElement("div"); d.className = "node" + (n[5] === "start" ? " start" : n[5] === "adm" ? " admin" : "");
+    d.style.left = x + "px"; d.style.top = y + "px"; d.innerHTML = n[3] + "<small>" + n[4] + "</small>"; map.appendChild(d);
+  });
+  function edgePt(a, b) { // point on a's box border toward b's centre
+    var ax = a.x + W / 2, ay = a.y + H / 2, bx = b.x + W / 2, by = b.y + H / 2, dx = bx - ax, dy = by - ay;
+    var t = Math.min(Math.abs((W / 2 + 3) / (dx || 1e-9)), Math.abs((H / 2 + 3) / (dy || 1e-9)));
+    return [ax + dx * t, ay + dy * t];
+  }
+  var svg = '<svg width="1472" height="580"><defs><marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7390"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker></defs>';
+  E.forEach(function (e) {
+    var a = pos[e[0]], b = pos[e[1]], p = edgePt(a, b), q = edgePt(b, a);
+    svg += e[2] ? '<path d="M' + p + "L" + q + '" stroke="#ff7a1a" stroke-width="1.6" stroke-dasharray="6 6" fill="none" marker-end="url(#mo)"/>'
+                : '<path d="M' + p + "L" + q + '" stroke="#6b7390" stroke-width="1.6" fill="none" marker-end="url(#mm)" marker-start="url(#mm)"/>';
+  });
+  map.insertAdjacentHTML("afterbegin", svg + "</svg>");
+})();
+
+/* ---------- journeys: steps [title, sub, kind], branches [step, condition, outcome] ---------- */
+var J = [
+ { id: "J1", t: "Sign-up and KYC", who: "New customer · screens A–B", s: [["Open app / landing","or scan QR"],["Welcome","Create account"],["Account details","legal name, phone, email, @ID, referrer"],["Phone + email OTP","6-digit codes"],["Set PIN + biometrics","device key created"],["BVN or NIN","name + date of birth match","key"],["Selfie liveness","matched to ID photo"],["Sanctions / PEP screen","automatic"],["Tier 1 unlocked","$1k/day sell","key"],["Home","grows from button"]],
+   b: [[3,"OTP not received","resend after 30s, then voice call"],[6,"BVN name mismatch","explain, retry, or switch to NIN; 3 fails → manual review"],[7,"Liveness fails 3×","manual review queue; user can still browse"],[8,"Sanctions/PEP hit","account held, compliance case, no trading"],[6,"KYC provider down","\"We'll finish in the background\", push when done"],[9,"Wants higher limits","Tier 2: both IDs + address + TOTP; Tier 3: documents + review"]] },
+ { id: "J2", t: "Sell crypto", who: "Customer · screens D1–D3", s: [["Home → Sell","or + menu"],["Pick coin + network","e.g. USDT · TRON"],["Enter USD value","naira updates live"],["Quote","tier, rate, naira, 60s timer","key"],["Lock rate","spinner → check"],["Deposit address","QR, network warning; rate held 30 min"],["Deposit seen","push notification"],["Confirmations","e.g. TRON 20/20"],["AML wallet screen","KYT risk score"],["Credited","priced on what arrived","key"],["Autopilot?","on → J3 payout; off → wallet"]],
+   b: [[4,"Quote timer runs out","new quote at the current rate, one tap"],[6,"Amount off by more than ±2%","credited at the live rate; user told before credit"],[6,"Arrives after 30 min","live rate applies; user told"],[9,"High-risk source","funds held, compliance case, chat opened with user"],[7,"Below $5 minimum","held and added to the next deposit"],[10,"Crosses into a higher tier","credited at the better tier rate"]] },
+ { id: "J3", t: "Withdraw to bank (and Autopilot)", who: "Customer · screens E1, E5", s: [["Home → Withdraw","or Autopilot trigger"],["Choose bank","name-matched to KYC"],["Amount","fee + daily limit left"],["PIN","or biometrics"],["Risk + limit check","score < 30 → auto","key"],["Payout sent","idempotency key"],["Bank confirms","webhook + polling"],["Paid","push + receipt","key"],["Timeline","total time shown"]],
+   b: [[2,"Adding a new account","name enquiry; score < 85 → manual review; 24h hold on first payout"],[5,"Over ₦5m or risk 30–59","admin approval queue (maker-checker)"],[5,"New device / security change","24-hour withdrawal hold"],[6,"Provider fails or times out","auto-reverse in ledger, retry on fallback provider, Telegram alert"],[3,"Over daily limit","shows remaining limit + upgrade tier link"],[1,"Autopilot on","runs from step 4 automatically after each credit"]] },
+ { id: "J4", t: "Send money", who: "Customer · screens E2–E3", s: [["Home → Send","or + menu"],["To @ID","or To wallet (v1.1)"],["Enter @ID","recipient name + tier shown","key"],["Amount","free, instant"],["PIN",""],["Ledger transfer","both balances in one transaction","key"],["Done","both users notified"]],
+   b: [[3,"@ID not found / unverified","can't send; suggest sharing invite link"],[2,"To wallet (v1.1)","pick network → address format check → fee shown"],[2,"New wallet address","24h cool-off + address-book allowlist"],[6,"Unusual velocity","risk rules may hold for review"]] },
+ { id: "J5", t: "Pay bills", who: "Customer · screen E4", s: [["Home → Bills",""],["Category","airtime, data, power, TV"],["Provider","MTN, Ikeja Electric, DStv…"],["Number / meter","validated with provider","key"],["Amount","presets"],["PIN",""],["Provider order",""],["Token / receipt","saved in history","key"]],
+   b: [[4,"Meter or smartcard invalid","shows provider's customer name to confirm, or error"],[7,"Provider fails","automatic refund to wallet + receipt"],[8,"Electricity token","shown, copyable, also sent by SMS"]] },
+ { id: "J6", t: "Refer and earn", who: "Referrer + friend · screen C3", s: [["Share invite","link with @ID"],["Friend signs up","referrer prefilled"],["Friend passes KYC","Tier 1"],["Friend trades","completed sells count"],["Reaches $100","progress bar on both sides","key"],["Abuse checks","BVN, device, bank, face"],["$0.50 credited","NGN at T1 rate","key"],["Withdrawable","if referrer traded in last 30 days"]],
+   b: [[6,"Same person / device / bank","no bonus, flagged for review"],[7,"Referrer over $50 this month","manual review before credit"],[4,"Trade reversed","volume removed from progress"]] },
+ { id: "J7", t: "Support chat", who: "Customer + desk · screen F1, admin inbox", s: [["Help or 'Report a problem'","from a trade"],["Chat opens","linked to the trade","key"],["Inbox","auto-assigned to an agent","adm"],["First reply","timer on agent","adm"],["Resolve","notes + tag","adm"],["Customer rates help",""]],
+   b: [[4,"No reply in 3 min","Telegram alert to desk group"],[2,"Attachment","virus-scanned, stored encrypted"],[3,"Needs compliance","escalate to KYC/AML case, user told politely"],[1,"Outside desk hours","auto-reply with expected time"]] },
+ { id: "J8", t: "Admin: set and publish rates", who: "Rates desk · admin G", s: [["Admin login","SSO + hardware key","adm"],["Rates desk","market ref beside your tiers","adm"],["Edit tiers","or Suggest from market","adm"],["Spread check","floor 0.5%, ceiling 3%","adm"],["Second approver","if any change > ±1%","adm"],["Publish","spinner → check","key"],["Audit log + Telegram","who, what, before/after","adm"],["Live in app","new quotes use it","key"]],
+   b: [[4,"Below the 0.5% floor","warning; must confirm; logged"],[2,"Market moves > 1% since publish","quotes for that asset auto-pause + Telegram alert"],[2,"Market feed down","falls back to second source; median of sources"],[8,"Open quotes","keep their locked rate until expiry"]] },
+ { id: "J9", t: "Speed monitoring and alerts", who: "System + desk · admin G", s: [["Stage timestamps","seen → confirmed → screened → credited → paid"],["SLA check","credit 3 min, payout 5 min","key"],["Breach","event raised"],["Telegram alert","🔴 slow trade + link","adm"],["Admin acknowledges","inline button","adm"],["Fix + resolve","note on trade","adm"],["Daily report","08:00 and 20:00, p50/p95"]],
+   b: [[3,"Many breaches on one provider","switch payouts to fallback provider"],[1,"Float below ₦10m","🟠 low-float alert"],[1,"Large trade over $5k","🟢 large-trade alert"]] },
+ { id: "J10", t: "Visitor to customer", who: "Landing page H", s: [["Lands on site","ad, search, referral link"],["Calculator","coin + amount → naira, tier chips","key"],["Lock rate / Open app","magnetic CTA"],["On desktop?","scan QR to install"],["Install app",""],["Sign-up","→ J1","key"]],
+   b: [[2,"Business visitor","Business switch → OTC desk, invoices, API (later)"],[1,"Per-coin rate page","\"USDT to naira today\" SEO pages feed the calculator"]] }
+];
+(function () {
+  document.querySelectorAll(".jh").forEach(function (h) {
+    var i = +h.dataset.pair, a = J[2 * i], b = J[2 * i + 1];
+    h.textContent = a.t + " · " + b.t;
+    var wrap = document.querySelector('.jwrap[data-pair="' + i + '"]');
+    [a, b].forEach(function (j) {
+      var adm = j.s.every(function (x) { return x[2] === "adm" || x[2] === "key"; }) || /admin/i.test(j.who) && /^Admin|^Speed/.test(j.t);
+      var html = '<div class="journey"><div class="jt"><span class="tag' + (adm ? " adm" : "") + '">' + j.id + "</span><b>" + j.t + '</b><span class="who">' + j.who + '</span></div><div class="steps">';
+      j.s.forEach(function (x, k) { html += '<div class="st ' + (x[2] || "") + '"><i>' + (k + 1) + "</i><b>" + x[0] + "</b><small>" + x[1] + "</small></div>"; });
+      html += '</div><div class="br">';
+      j.b.forEach(function (x) { html += "<div><b>At step " + x[0] + ": " + x[1] + "</b> → " + x[2] + "</div>"; });
+      wrap.insertAdjacentHTML("beforeend", html + "</div></div>");
+    });
+  });
+})();
+</script>
 </body>
 </html>
